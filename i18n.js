@@ -212,6 +212,8 @@ const TRANSLATIONS = {
     "theme.dark": "Dunkel",
     "theme.toLight": "Zu hellem Design wechseln",
     "theme.toDark": "Zu dunklem Design wechseln",
+    "theme.oledOn": "Reines Schwarz einschalten",
+    "theme.oledOff": "Zurück zum dunklen Design",
 
     "rank.jack": "B",
     "rank.queen": "D",
@@ -440,6 +442,8 @@ const TRANSLATIONS = {
     "theme.dark": "Dark",
     "theme.toLight": "Switch to light mode",
     "theme.toDark": "Switch to dark mode",
+    "theme.oledOn": "Turn on true black",
+    "theme.oledOff": "Back to the dark theme",
 
     "rank.jack": "J",
     "rank.queen": "Q",
@@ -669,6 +673,8 @@ const TRANSLATIONS = {
     "theme.dark": "Sombre",
     "theme.toLight": "Passer au thème clair",
     "theme.toDark": "Passer au thème sombre",
+    "theme.oledOn": "Activer le noir pur",
+    "theme.oledOff": "Revenir au thème sombre",
 
     "rank.jack": "V",
     "rank.queen": "D",
@@ -897,6 +903,8 @@ const TRANSLATIONS = {
     "theme.dark": "Тёмная",
     "theme.toLight": "Переключить на светлую тему",
     "theme.toDark": "Переключить на тёмную тему",
+    "theme.oledOn": "Включить чистый чёрный",
+    "theme.oledOff": "Вернуться к тёмной теме",
 
     "rank.jack": "В",
     "rank.queen": "Д",

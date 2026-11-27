@@ -195,6 +195,7 @@ const ui = {
   dealerResult: $("dealer-result"),
   dealerPaytable: $("dealer-paytable"),
   themeToggle: $("theme-toggle"),
+  themeOled: $("theme-oled"),
   themeIcon: $("theme-icon"),
   themeText: $("theme-text"),
 };
@@ -213,8 +214,11 @@ function toast(message) {
 /* ---------- Design (hell/dunkel) ---------- */
 
 function applyTheme(theme) {
-  const light = theme === "light";
-  document.documentElement.dataset.theme = light ? "light" : "dark";
+  const mode = theme === "light" || theme === "oled" ? theme : "dark";
+  const light = mode === "light";
+  const oled = mode === "oled";
+
+  document.documentElement.dataset.theme = mode;
   ui.themeIcon.textContent = light ? "🌙" : "☀";
   ui.themeText.textContent = light ? t("theme.dark") : t("theme.light");
   ui.themeToggle.setAttribute("aria-pressed", String(light));
@@ -222,8 +226,14 @@ function applyTheme(theme) {
     "aria-label",
     light ? t("theme.toDark") : t("theme.toLight"),
   );
+
+  if (ui.themeOled) {
+    ui.themeOled.setAttribute("aria-pressed", String(oled));
+    ui.themeOled.setAttribute("aria-label", oled ? t("theme.oledOff") : t("theme.oledOn"));
+  }
+
   try {
-    localStorage.setItem(THEME_KEY, light ? "light" : "dark");
+    localStorage.setItem(THEME_KEY, mode);
   } catch {
     /* Die Design-Wahl ist optional, das Spiel läuft auch ohne Speicher. */
   }
@@ -232,7 +242,8 @@ function applyTheme(theme) {
 function initTheme() {
   let theme = "dark";
   try {
-    theme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+    const saved = localStorage.getItem(THEME_KEY);
+    theme = saved === "light" || saved === "oled" ? saved : "dark";
   } catch {
     /* Standard bleibt das dunkle Design. */
   }
@@ -242,6 +253,15 @@ function initTheme() {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     applyTheme(next);
   });
+
+  // OLED ist kein dritter Kreislauf, sondern ein Zusatz zum dunklen Design:
+  // an heißt reines Schwarz, aus führt zurück ins normale Dunkel.
+  if (ui.themeOled) {
+    ui.themeOled.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "oled" ? "dark" : "oled";
+      applyTheme(next);
+    });
+  }
 }
 
 function numberColor(n) {
@@ -1950,7 +1970,7 @@ function renderAll() {
 /* ---------- Sprache wechseln ---------- */
 
 function relocalize() {
-  applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  applyTheme(document.documentElement.dataset.theme || "dark");
 
   const idle =
     !slotsBusy &&

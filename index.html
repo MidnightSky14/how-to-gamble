@@ -9,8 +9,9 @@
   <script>
     // Gespeichertes Design vor dem ersten Zeichnen anwenden, damit nichts aufblitzt.
     try {
-      if (localStorage.getItem("how-to-gamble/theme") === "light") {
-        document.documentElement.dataset.theme = "light";
+      const gespeichertesDesign = localStorage.getItem("how-to-gamble/theme");
+      if (gespeichertesDesign === "light" || gespeichertesDesign === "oled") {
+        document.documentElement.dataset.theme = gespeichertesDesign;
       }
     } catch (error) {}
   </script>
@@ -393,10 +394,16 @@
     <p class="muted" data-i18n-html="footer.help">Wenn Glücksspiel im echten Leben ein Thema ist, hilft die Bundeszentrale für gesundheitliche Aufklärung unter <span class="nowrap">0800 137 27 00</span> (kostenlos, anonym).</p>
   </footer>
 
-  <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Zu hellem Design wechseln">
-    <span class="theme-icon" id="theme-icon" aria-hidden="true">☀</span>
-    <span id="theme-text">Hell</span>
-  </button>
+  <div class="theme-switch">
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Zu hellem Design wechseln">
+      <span class="theme-icon" id="theme-icon" aria-hidden="true">☀</span>
+      <span id="theme-text">Hell</span>
+    </button>
+    <button class="theme-toggle" id="theme-oled" type="button" aria-pressed="false" aria-label="Reines Schwarz einschalten">
+      <span class="theme-icon" aria-hidden="true">◼</span>
+      <span>OLED</span>
+    </button>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

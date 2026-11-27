@@ -69,6 +69,26 @@
   --input-bg: rgba(255, 255, 255, 0.78);
 }
 
+/* OLED: gleiches dunkles Design, aber mit echtem Schwarz als Fläche. */
+:root[data-theme="oled"] {
+  --bg: #000000;
+  --bg-soft: #050505;
+  --panel: rgba(10, 10, 10, 0.94);
+  --bg-glow-a: transparent;
+  --bg-glow-b: transparent;
+  --glow-opacity: 0;
+  --intro-light-opacity: 0.3;
+  --topbar-bg: rgba(0, 0, 0, 0.9);
+  --card-bg: rgba(255, 255, 255, 0.015);
+  --bet-bg: rgba(255, 255, 255, 0.025);
+  --reel-a: #060606;
+  --reel-b: #000000;
+  --wheel-a: #07150e;
+  --wheel-b: #000000;
+  --toast-bg: rgba(8, 8, 8, 0.97);
+  --input-bg: rgba(255, 255, 255, 0.04);
+}
+
 :root[data-theme="light"] .eyebrow { color: var(--accent); }
 
 * { box-sizing: border-box; }
@@ -788,11 +808,18 @@ body.no-scroll { overflow: hidden; }
 
 /* ---------- Hell-/Dunkel-Schalter ---------- */
 
-.theme-toggle {
+.theme-switch {
   position: fixed;
   left: 18px;
   bottom: 18px;
   z-index: 45;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.theme-toggle {
+  position: static;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -810,6 +837,11 @@ body.no-scroll { overflow: hidden; }
 
 .theme-toggle:hover { border-color: var(--gold); transform: translateY(-1px); }
 .theme-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.theme-toggle[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(233, 196, 106, 0.14);
+}
 .theme-icon { font-size: 0.95rem; line-height: 1; }
 
 /* ---------- Cheat-Code-Leiste ---------- */
