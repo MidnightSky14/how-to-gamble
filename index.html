@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How To Gamble – Spielgeld-Casino</title>
+  <meta name="description" content="How To Gamble: Slots und Roulette im Browser, gespielt mit Chips aus Luft. Kein Echtgeld, keine Einzahlung, keine Auszahlung." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">♠</span>
+      <span class="brand-text">How To Gamble</span>
+    </a>
+    <div class="wallet">
+      <span class="wallet-label">Guthaben</span>
+      <strong class="wallet-value" id="balance">1.000</strong>
+      <span class="wallet-unit">Chips</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">Spielgeld-Casino · kein Echtgeld</p>
+      <h1>Wie man <em>verliert</em> – und trotzdem Spaß hat.</h1>
+      <p class="lede">
+        Zwei Spiele, offene Quoten, ein Guthaben aus Luft. Setz Chips, die nichts wert sind,
+        und finde heraus, wie lange sie halten. Die Bank gewinnt am Ende immer – das ist der Punkt.
+      </p>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Spiele">
+      <button class="tab is-active" data-panel="slots" role="tab" aria-selected="true">🎰 Slots</button>
+      <button class="tab" data-panel="roulette" role="tab" aria-selected="false">🎡 Roulette</button>
+      <button class="tab" data-panel="stats" role="tab" aria-selected="false">📊 Statistik</button>
+    </div>
+
+    <section class="panel is-active" id="panel-slots">
+      <div class="panel-head">
+        <h2>Glückswalze</h2>
+        <p>Drei gleiche Symbole zahlen aus. Zwei gleiche geben deinen Einsatz zurück. Alles andere ist weg.</p>
+      </div>
+
+      <div class="machine">
+        <div class="reels" id="reels" aria-live="polite">
+          <div class="reel">🍒</div>
+          <div class="reel">⭐</div>
+          <div class="reel">7</div>
+        </div>
+
+        <div class="machine-bar">
+          <div class="stake">
+            <span class="stake-label">Einsatz</span>
+            <div class="chips" id="slot-bets"></div>
+          </div>
+          <button class="btn btn-primary" id="slot-spin">Drehen</button>
+        </div>
+
+        <p class="result" id="slot-result">Bereit. Einsatz wählen, dann drehen.</p>
+      </div>
+
+      <div class="paytable">
+        <h3>Auszahlung pro Einsatz</h3>
+        <ul id="slot-paytable"></ul>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-roulette">
+      <div class="panel-head">
+        <h2>Roulette</h2>
+        <p>37 Fächer, eine Kugel. Einfache Chancen zahlen 2×, eine einzelne Zahl 36×.</p>
+      </div>
+
+      <div class="roulette">
+        <div class="wheel-side">
+          <div class="ball" id="roulette-result">–</div>
+          <p class="recent-label">Letzte Zahlen</p>
+          <div class="recent" id="roulette-recent"></div>
+        </div>
+
+        <div class="table-side">
+          <div class="stake">
+            <span class="stake-label">Einsatz</span>
+            <div class="chips" id="roulette-bets"></div>
+          </div>
+
+          <div class="even-bets" id="even-bets"></div>
+          <div class="number-grid" id="number-grid"></div>
+
+          <div class="table-footer">
+            <p class="bet-summary" id="bet-summary">Wähle ein Feld für deine Wette.</p>
+            <button class="btn btn-primary" id="roulette-spin">Drehen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-stats">
+      <div class="panel-head">
+        <h2>Deine Bilanz</h2>
+        <p>Alle Zahlen seit dem letzten Zurücksetzen – gespeichert in diesem Browser.</p>
+      </div>
+
+      <div class="stats" id="stats-grid"></div>
+
+      <div class="panel-actions">
+        <button class="btn btn-ghost" id="topup">Chips nachfüllen (+200)</button>
+        <button class="btn btn-ghost btn-danger" id="reset">Alles zurücksetzen</button>
+      </div>
+    </section>
+
+    <section class="howto">
+      <h2>Wie es funktioniert</h2>
+      <div class="howto-grid">
+        <article>
+          <h3>Der Einsatz verschwindet zuerst</h3>
+          <p>Jeder Dreh kostet deinen Einsatz – sofort, unwiderruflich. Erst danach entscheidet der Zufall, ob etwas zurückkommt.</p>
+        </article>
+        <article>
+          <h3>Die Quoten sind offen</h3>
+          <p>Die Slots zahlen im Schnitt rund 83 % der Einsätze aus, Roulette rund 97,3 %. Der Rest bleibt bei der Bank.</p>
+        </article>
+        <article>
+          <h3>Mehr Drehen hilft nicht</h3>
+          <p>Jeder Dreh ist unabhängig. Es gibt keinen heißen Automaten und keine Zahl, die „fällig“ ist – auch wenn es sich so anfühlt.</p>
+        </article>
+        <article>
+          <h3>Verluste jagen kostet am meisten</h3>
+          <p>Wer nach einem Verlust den Einsatz verdoppelt, ist schneller pleite als mit konstanten Einsätzen. Das ist Mathematik, kein Pech.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>Nur Spielgeld.</strong> Dieses Spiel hat keinen Echtgeld-Modus: keine Einzahlungen, keine Käufe, keine Auszahlungen. Alle Chips sind erfunden.</p>
+    <p class="muted">Wenn Glücksspiel im echten Leben ein Thema ist, hilft die Bundeszentrale für gesundheitliche Aufklärung unter <span class="nowrap">0800 137 27 00</span> (kostenlos, anonym).</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="game.js" defer></script>
+</body>
+</html>

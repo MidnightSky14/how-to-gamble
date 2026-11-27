@@ -1,0 +1,32 @@
+# Betriebssystem / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Abhängigkeiten (falls später ein Build dazukommt)
+node_modules/
+vendor/
+
+# Build-Ausgaben
+dist/
+build/
+.cache/
+
+# Logs und temporäre Dateien
+*.log
+npm-debug.log*
+yarn-error.log*
+*.tmp
+
+# Lokale Umgebung und Geheimnisse
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Spielstände aus Tests (liegen sonst nur im Browser)
+coverage/
