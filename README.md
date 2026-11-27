@@ -1,6 +1,6 @@
 # How To Gamble
 
-Ein kleines Spielgeld-Casino für den Browser: fünf Spiele, ein Guthaben aus Luft und offene Quoten.
+Ein kleines Spielgeld-Casino für den Browser: sechs Spiele, ein Guthaben aus Luft und offene Quoten.
 **Es geht ausschließlich um Spielgeld** – keine Einzahlung, keine Käufe, keine Auszahlung, keine Anmeldung.
 
 Das Spiel erzählt nebenbei, warum die Bank am Ende gewinnt: Der Einsatz verschwindet zuerst, jeder Dreh ist
@@ -29,6 +29,7 @@ das Spiel läuft also auch unter `https://<name>.github.io/<repo>/`.
 | Blackjack | – | Bank zieht bis 17, Blackjack zahlt 3:2 |
 | Poker (Five Card Draw) | – | Ab einem Paar Buben gibt es den Einsatz zurück |
 | Pferderennen | 90 % | Feste Quoten, fünf Pferde mit unterschiedlicher Form |
+| Russisch Roulette | 90–95 % | Sechs Fächer, eine Kugel; jeder sichere Klick erhöht die Auszahlung |
 
 Die Zahlen sind kein Zufall: Slots, Roulette und Pferderennen sind so gebaut, dass die Quote der Anzeige
 entspricht. Wer lange genug spielt, verliert – genau das ist der Punkt des Spiels.

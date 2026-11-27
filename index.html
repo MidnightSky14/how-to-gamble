@@ -27,7 +27,7 @@
       <p class="eyebrow" data-i18n="intro.eyebrow">Spielgeld-Casino · kein Echtgeld</p>
       <h1 class="intro-title">How <span>To</span> Gamble</h1>
       <p class="intro-tagline" data-i18n="intro.tagline">
-        Fünf Spiele, ein Guthaben aus Luft. Die Bank gewinnt am Ende immer – du darfst trotzdem mitspielen.
+        Sechs Spiele, ein Guthaben aus Luft. Die Bank gewinnt am Ende immer – du darfst trotzdem mitspielen.
       </p>
       <div class="intro-suits" aria-hidden="true">
         <span>♠</span><span class="red">♥</span><span>♣</span><span class="red">♦</span>
@@ -128,7 +128,7 @@
       <p class="eyebrow" data-i18n="intro.eyebrow">Spielgeld-Casino · kein Echtgeld</p>
       <h2 data-i18n-html="hero.title">Wie man <em>verliert</em> – und trotzdem Spaß hat.</h2>
       <p class="lede" data-i18n="hero.lede">
-        Fünf Spiele, offene Quoten, ein Guthaben aus Luft. Setz Chips, die nichts wert sind,
+        Sechs Spiele, offene Quoten, ein Guthaben aus Luft. Setz Chips, die nichts wert sind,
         und finde heraus, wie lange sie halten. Die Bank gewinnt am Ende immer – das ist der Punkt.
       </p>
     </section>
@@ -139,6 +139,7 @@
       <button class="tab" data-panel="blackjack" role="tab" aria-selected="false" data-i18n="tabs.blackjack">🃏 Blackjack</button>
       <button class="tab" data-panel="poker" role="tab" aria-selected="false" data-i18n="tabs.poker">♠ Poker</button>
       <button class="tab" data-panel="horses" role="tab" aria-selected="false" data-i18n="tabs.horses">🏇 Pferderennen</button>
+      <button class="tab" data-panel="russisch" role="tab" aria-selected="false" data-i18n="tabs.rr">💀 Russisch Roulette</button>
       <button class="tab" data-panel="stats" role="tab" aria-selected="false" data-i18n="tabs.stats">📊 Statistik</button>
     </div>
 
@@ -290,6 +291,33 @@
         </div>
 
         <p class="result" id="horse-result" data-i18n="horses.pick">Wähle ein Pferd.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-russisch">
+      <div class="panel-head">
+        <h2 data-i18n="rr.title">Russisch Roulette</h2>
+        <p data-i18n="rr.desc">Sechs Fächer, eine Kugel. Jeder Druck auf den Abzug zahlt mehr – solange es nur klickt. Ein Bumm kostet den ganzen Einsatz, auszahlen darfst du jederzeit.</p>
+      </div>
+
+      <div class="table-card">
+        <div class="chamber-stage">
+          <div class="cylinder" id="rr-cylinder" aria-hidden="true"></div>
+          <p class="chamber-offer" id="rr-offer"></p>
+        </div>
+
+        <div class="machine-bar">
+          <div class="stake">
+            <span class="stake-label" data-i18n="stake.label">Einsatz</span>
+            <div class="chips" id="rr-bets"></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-ghost" id="rr-cash" type="button" disabled data-i18n="rr.cashout">Auszahlen</button>
+            <button class="btn btn-primary" id="rr-pull" type="button" data-i18n="rr.pull">Abdrücken</button>
+          </div>
+        </div>
+
+        <p class="result" id="rr-result" aria-live="polite" data-i18n="rr.ready">Bereit. Einsatz wählen, dann abdrücken.</p>
       </div>
     </section>
 

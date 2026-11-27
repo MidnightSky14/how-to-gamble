@@ -23,7 +23,7 @@ const TRANSLATIONS = {
 
     "intro.eyebrow": "Spielgeld-Casino · kein Echtgeld",
     "intro.tagline":
-      "Fünf Spiele, ein Guthaben aus Luft. Die Bank gewinnt am Ende immer – du darfst trotzdem mitspielen.",
+      "Sechs Spiele, ein Guthaben aus Luft. Die Bank gewinnt am Ende immer – du darfst trotzdem mitspielen.",
     "intro.start": "Chips nehmen & spielen",
     "intro.note": "1.000 Start-Chips · keine Anmeldung · keine Einzahlung",
     "lang.label": "Sprache",
@@ -42,13 +42,14 @@ const TRANSLATIONS = {
 
     "hero.title": "Wie man <em>verliert</em> – und trotzdem Spaß hat.",
     "hero.lede":
-      "Fünf Spiele, offene Quoten, ein Guthaben aus Luft. Setz Chips, die nichts wert sind, und finde heraus, wie lange sie halten. Die Bank gewinnt am Ende immer – das ist der Punkt.",
+      "Sechs Spiele, offene Quoten, ein Guthaben aus Luft. Setz Chips, die nichts wert sind, und finde heraus, wie lange sie halten. Die Bank gewinnt am Ende immer – das ist der Punkt.",
 
     "tabs.slots": "🎰 Slots",
     "tabs.roulette": "🎡 Roulette",
     "tabs.blackjack": "🃏 Blackjack",
     "tabs.poker": "♠ Poker",
     "tabs.horses": "🏇 Pferderennen",
+    "tabs.rr": "💀 Russisch Roulette",
     "tabs.stats": "📊 Statistik",
 
     "stake.label": "Einsatz",
@@ -146,6 +147,19 @@ const TRANSLATIONS = {
     "horses.winMsg": "{horse} gewinnt – +{net} Chips.",
     "horses.lossMsg": "{horse} gewinnt. Deine Wahl war es nicht: −{bet} Chips.",
 
+    "rr.title": "Russisch Roulette",
+    "rr.desc":
+      "Sechs Fächer, eine Kugel. Jeder Druck auf den Abzug zahlt mehr – solange es nur klickt. Ein Bumm kostet den ganzen Einsatz, auszahlen darfst du jederzeit.",
+    "rr.pull": "Abdrücken",
+    "rr.cashout": "Auszahlen",
+    "rr.ready": "Bereit. Einsatz wählen, dann abdrücken.",
+    "rr.safe": "Klick. Noch {left} Fächer – die Auszahlung steht bei {mult}×.",
+    "rr.last": "Klick. Ein Fach ist noch übrig, und darin wartet die Kugel. Zahl jetzt aus.",
+    "rr.death": "Bumm. −{bet} Chips. Neue Trommel, neues Glück.",
+    "rr.deathToast": "Bumm. Der Einsatz ist weg.",
+    "rr.cashMsg": "Ausgezahlt: {payout} Chips (+{net}).",
+    "rr.offer": "Auszahlung: {amount} Chips",
+
     "horse.1": "Zuckerstück",
     "horse.2": "Nebelwind",
     "horse.3": "Grappa",
@@ -237,7 +251,7 @@ const TRANSLATIONS = {
 
     "intro.eyebrow": "Play-money casino · no real money",
     "intro.tagline":
-      "Five games, one bankroll out of thin air. The house always wins in the end – you can still play along.",
+      "Six games, one bankroll out of thin air. The house always wins in the end – you can still play along.",
     "intro.start": "Take chips & play",
     "intro.note": "1,000 starting chips · no sign-up · no deposit",
     "lang.label": "Language",
@@ -256,13 +270,14 @@ const TRANSLATIONS = {
 
     "hero.title": "How to <em>lose</em> – and still have fun.",
     "hero.lede":
-      "Five games, open odds, a bankroll out of thin air. Bet chips that are worth nothing and find out how long they last. The house always wins in the end – that's the point.",
+      "Six games, open odds, a bankroll out of thin air. Bet chips that are worth nothing and find out how long they last. The house always wins in the end – that's the point.",
 
     "tabs.slots": "🎰 Slots",
     "tabs.roulette": "🎡 Roulette",
     "tabs.blackjack": "🃏 Blackjack",
     "tabs.poker": "♠ Poker",
     "tabs.horses": "🏇 Horse racing",
+    "tabs.rr": "💀 Russian roulette",
     "tabs.stats": "📊 Stats",
 
     "stake.label": "Bet",
@@ -360,6 +375,19 @@ const TRANSLATIONS = {
     "horses.winMsg": "{horse} wins – +{net} chips.",
     "horses.lossMsg": "{horse} wins. Not your pick: −{bet} chips.",
 
+    "rr.title": "Russian roulette",
+    "rr.desc":
+      "Six chambers, one bullet. Every pull of the trigger pays more – as long as it only clicks. A bang costs the whole bet, and you can cash out whenever you like.",
+    "rr.pull": "Pull the trigger",
+    "rr.cashout": "Cash out",
+    "rr.ready": "Ready. Pick a bet, then pull.",
+    "rr.safe": "Click. {left} chambers left – cash-out is at {mult}×.",
+    "rr.last": "Click. One chamber left, and the bullet is in it. Cash out now.",
+    "rr.death": "Bang. −{bet} chips. New cylinder, new luck.",
+    "rr.deathToast": "Bang. The bet is gone.",
+    "rr.cashMsg": "Cashed out: {payout} chips (+{net}).",
+    "rr.offer": "Cash-out: {amount} chips",
+
     "horse.1": "Sugar Cube",
     "horse.2": "Misty Wind",
     "horse.3": "Grappa",
@@ -451,7 +479,7 @@ const TRANSLATIONS = {
 
     "intro.eyebrow": "Casino de jeu fictif · argent fictif uniquement",
     "intro.tagline":
-      "Cinq jeux, une cagnotte sortie de nulle part. La banque gagne toujours à la fin – tu peux quand même jouer.",
+      "Six jeux, une cagnotte sortie de nulle part. La banque gagne toujours à la fin – tu peux quand même jouer.",
     "intro.start": "Prendre des jetons & jouer",
     "intro.note": "1 000 jetons de départ · sans inscription · sans dépôt",
     "lang.label": "Langue",
@@ -470,13 +498,14 @@ const TRANSLATIONS = {
 
     "hero.title": "Comment <em>perdre</em> – et quand même s'amuser.",
     "hero.lede":
-      "Cinq jeux, des cotes affichées, une cagnotte sortie de nulle part. Mise des jetons qui ne valent rien et découvre combien de temps ils tiennent. La banque gagne toujours à la fin – c'est le principe.",
+      "Six jeux, des cotes affichées, une cagnotte sortie de nulle part. Mise des jetons qui ne valent rien et découvre combien de temps ils tiennent. La banque gagne toujours à la fin – c'est le principe.",
 
     "tabs.slots": "🎰 Machines",
     "tabs.roulette": "🎡 Roulette",
     "tabs.blackjack": "🃏 Blackjack",
     "tabs.poker": "♠ Poker",
     "tabs.horses": "🏇 Courses",
+    "tabs.rr": "💀 Roulette russe",
     "tabs.stats": "📊 Stats",
 
     "stake.label": "Mise",
@@ -574,6 +603,19 @@ const TRANSLATIONS = {
     "horses.winMsg": "{horse} gagne – +{net} jetons.",
     "horses.lossMsg": "{horse} gagne. Pas ton choix : −{bet} jetons.",
 
+    "rr.title": "Roulette russe",
+    "rr.desc":
+      "Six chambres, une balle. Chaque pression sur la détente paie plus – tant que ça ne fait que cliquer. Un bang coûte toute la mise, et tu peux encaisser quand tu veux.",
+    "rr.pull": "Appuyer sur la détente",
+    "rr.cashout": "Encaisser",
+    "rr.ready": "Prêt. Choisis une mise, puis appuie.",
+    "rr.safe": "Clic. Encore {left} chambres – l'encaissement est à {mult}×.",
+    "rr.last": "Clic. Une chambre reste, et la balle est dedans. Encaisse maintenant.",
+    "rr.death": "Bang. −{bet} jetons. Nouveau barillet, nouvelle chance.",
+    "rr.deathToast": "Bang. La mise est perdue.",
+    "rr.cashMsg": "Encaissé : {payout} jetons (+{net}).",
+    "rr.offer": "Encaissement : {amount} jetons",
+
     "horse.1": "P'tit Sucre",
     "horse.2": "Vent de brume",
     "horse.3": "Grappa",
@@ -666,7 +708,7 @@ const TRANSLATIONS = {
 
     "intro.eyebrow": "Казино на игровые фишки · без реальных денег",
     "intro.tagline":
-      "Пять игр, банк из воздуха. В итоге казино всегда выигрывает – но играть всё равно можно.",
+      "Шесть игр, банк из воздуха. В итоге казино всегда выигрывает – но играть всё равно можно.",
     "intro.start": "Взять фишки и играть",
     "intro.note": "1 000 фишек на старте · без регистрации · без депозита",
     "lang.label": "Язык",
@@ -685,13 +727,14 @@ const TRANSLATIONS = {
 
     "hero.title": "Как <em>проигрывать</em> – и всё равно получать удовольствие.",
     "hero.lede":
-      "Пять игр, открытые коэффициенты, банк из воздуха. Ставь фишки, которые ничего не стоят, и узнай, на сколько их хватит. В итоге казино всегда выигрывает – в этом и смысл.",
+      "Шесть игр, открытые коэффициенты, банк из воздуха. Ставь фишки, которые ничего не стоят, и узнай, на сколько их хватит. В итоге казино всегда выигрывает – в этом и смысл.",
 
     "tabs.slots": "🎰 Слоты",
     "tabs.roulette": "🎡 Рулетка",
     "tabs.blackjack": "🃏 Блэкджек",
     "tabs.poker": "♠ Покер",
     "tabs.horses": "🏇 Скачки",
+    "tabs.rr": "💀 Русская рулетка",
     "tabs.stats": "📊 Статистика",
 
     "stake.label": "Ставка",
@@ -788,6 +831,19 @@ const TRANSLATIONS = {
     "horses.running": "И они пошли …",
     "horses.winMsg": "{horse} побеждает – +{net} фишек.",
     "horses.lossMsg": "{horse} побеждает. Это была не твоя ставка: −{bet} фишек.",
+
+    "rr.title": "Русская рулетка",
+    "rr.desc":
+      "Шесть гнёзд, один патрон. Каждый спуск курка платит больше – пока слышно только щелчок. Выстрел забирает всю ставку, а забрать выигрыш можно в любой момент.",
+    "rr.pull": "Спустить курок",
+    "rr.cashout": "Забрать",
+    "rr.ready": "Готово. Выбери ставку и спусти курок.",
+    "rr.safe": "Щелчок. Осталось гнёзд: {left} – выплата {mult}×.",
+    "rr.last": "Щелчок. Осталось одно гнездо, и патрон в нём. Забирай сейчас.",
+    "rr.death": "Выстрел. −{bet} фишек. Новый барабан, новая удача.",
+    "rr.deathToast": "Выстрел. Ставка потеряна.",
+    "rr.cashMsg": "Забрано: {payout} фишек (+{net}).",
+    "rr.offer": "К выплате: {amount} фишек",
 
     "horse.1": "Сахарок",
     "horse.2": "Туманный ветер",

@@ -1425,3 +1425,80 @@ body.intro-open .cheat-drawer { display: none; }
 
 
 
+/* ---------- Russisch Roulette ---------- */
+
+.chamber-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 12px 10px;
+}
+
+.cylinder {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle at 50% 38%, var(--reel-a), var(--reel-b) 74%);
+  box-shadow: inset 0 0 46px rgba(0, 0, 0, 0.72), 0 20px 40px -28px rgba(0, 0, 0, 0.9);
+}
+
+.cylinder::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.chamber {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: radial-gradient(circle at 50% 35%, #2c2c27, #0b0b0a);
+  transform: rotate(calc(var(--i) * 60deg)) translateY(-74px) rotate(calc(var(--i) * -60deg));
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.chamber.is-used {
+  opacity: 0.4;
+  background: radial-gradient(circle at 50% 35%, #1b1b17, #050505);
+}
+
+.chamber.is-next {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(233, 196, 106, 0.35), 0 0 20px -4px rgba(233, 196, 106, 0.9);
+}
+
+.chamber.is-bullet {
+  opacity: 1;
+  border-color: rgba(255, 150, 140, 0.8);
+  background: radial-gradient(circle at 50% 35%, #c0392b, #4a0f0b);
+  box-shadow: 0 0 22px -2px rgba(220, 60, 50, 0.85);
+}
+
+.chamber-offer {
+  min-height: 1.3em;
+  margin: 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 560px) {
+  .cylinder { width: 168px; height: 168px; }
+  .chamber { width: 24px; height: 24px; margin: -12px 0 0 -12px; transform: rotate(calc(var(--i) * 60deg)) translateY(-62px) rotate(calc(var(--i) * -60deg)); }
+}

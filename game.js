@@ -71,6 +71,7 @@ function defaultState() {
     pokerBet: 25,
     horseBet: 25,
     horsePick: null,
+    rrBet: 25,
     dealerBet: 100,
     dealerUnlocked: false,
     luckUntil: 0,
@@ -166,6 +167,12 @@ const ui = {
   horseBets: $("horse-bets"),
   horseStart: $("horse-start"),
   horseResult: $("horse-result"),
+  rrCylinder: $("rr-cylinder"),
+  rrBets: $("rr-bets"),
+  rrPull: $("rr-pull"),
+  rrCash: $("rr-cash"),
+  rrResult: $("rr-result"),
+  rrOffer: $("rr-offer"),
   intro: $("intro"),
   introStart: $("intro-start"),
   brand: $("brand-home"),
@@ -298,6 +305,7 @@ function renderWallet() {
   ui.pokerDeal.disabled = poker.phase === "holding" || state.balance < state.pokerBet;
   ui.horseStart.disabled =
     raceRunning || state.horsePick == null || state.balance < state.horseBet;
+  updateRrButtons();
   ui.dealerSpin.disabled =
     dealerBusy || !state.dealerUnlocked || state.balance < state.dealerBet;
 }
@@ -1367,6 +1375,150 @@ async function startHorseRace() {
   renderHorses();
 }
 
+/* ============================================================
+   Russisch Roulette
+   ============================================================ */
+
+const RR_CHAMBERS = 6;
+
+// Auszahlung nach je einem sicheren Druck. Bewusst unter der fairen Quote
+// (6 / (6 − k)), damit die Bank wie überall ein paar Prozent behält.
+const RR_MULTIPLIERS = [1.1, 1.4, 1.9, 2.7, 5.5];
+
+// Die Trommel wird der Reihe nach abgefeuert; die Kugel sitzt in einem
+// zufälligen Fach. Ein neuer Druck beginnt immer mit einer neuen Trommel.
+const rr = { active: false, bet: 0, bullet: 0, pulls: 0, dead: false };
+
+function buildCylinder() {
+  if (!ui.rrCylinder) return;
+  ui.rrCylinder.replaceChildren(
+    ...Array.from({ length: RR_CHAMBERS }, (_, index) => {
+      const chamber = document.createElement("span");
+      chamber.className = "chamber";
+      chamber.style.setProperty("--i", String(index));
+      return chamber;
+    }),
+  );
+}
+
+function rrMultiplier(pulls) {
+  if (pulls < 1) return 0;
+  return RR_MULTIPLIERS[Math.min(pulls, RR_MULTIPLIERS.length) - 1];
+}
+
+function rrOffer() {
+  return Math.round(rr.bet * rrMultiplier(rr.pulls));
+}
+
+function updateRrButtons() {
+  if (!ui.rrPull) return;
+  ui.rrPull.disabled = rr.active
+    ? rr.pulls >= RR_MULTIPLIERS.length
+    : state.balance < state.rrBet;
+  ui.rrCash.disabled = !rr.active || rr.pulls === 0;
+}
+
+function renderRr() {
+  if (!ui.rrCylinder) return;
+
+  Array.from(ui.rrCylinder.children).forEach((chamber, index) => {
+    const used = index < rr.pulls;
+    const bulletHere = rr.dead && index === rr.bullet;
+    chamber.classList.toggle("is-used", used && !bulletHere);
+    chamber.classList.toggle("is-bullet", bulletHere);
+    chamber.classList.toggle("is-next", rr.active && index === rr.pulls);
+  });
+
+  renderBetRow(
+    ui.rrBets,
+    state.rrBet,
+    (value) => {
+      state.rrBet = value;
+      saveState();
+      renderRr();
+    },
+    rr.active,
+  );
+
+  ui.rrOffer.textContent =
+    rr.active && rr.pulls > 0
+      ? t("rr.offer", { amount: format.format(rrOffer()) })
+      : "";
+
+  updateRrButtons();
+}
+
+function resetRr() {
+  rr.active = false;
+  rr.dead = false;
+  rr.pulls = 0;
+  rr.bet = 0;
+  rr.bullet = 0;
+  if (!ui.rrResult) return;
+  ui.rrResult.textContent = t("rr.ready");
+  ui.rrResult.className = "result";
+}
+
+function pullTrigger() {
+  if (rr.active && rr.pulls >= RR_MULTIPLIERS.length) return;
+
+  if (!rr.active) {
+    if (!takeBet(state.rrBet)) return;
+    rr.active = true;
+    rr.bet = state.rrBet;
+    rr.bullet = randomInt(RR_CHAMBERS);
+    rr.pulls = 0;
+    rr.dead = false;
+  }
+
+  rr.pulls += 1;
+
+  if (rr.pulls === rr.bullet + 1) {
+    rr.active = false;
+    rr.dead = true;
+    ui.rrResult.textContent = t("rr.death", { bet: format.format(rr.bet) });
+    ui.rrResult.className = "result loss";
+    toast(t("rr.deathToast"));
+  } else if (rr.pulls >= RR_MULTIPLIERS.length) {
+    // Fünf leere Fächer: im letzten sitzt die Kugel. Auszahlen ist jetzt Pflicht.
+    ui.rrResult.textContent = t("rr.last");
+    ui.rrResult.className = "result win";
+  } else {
+    ui.rrResult.textContent = t("rr.safe", {
+      left: RR_CHAMBERS - rr.pulls,
+      mult: formatOdds(rrMultiplier(rr.pulls)),
+    });
+    ui.rrResult.className = "result";
+  }
+
+  renderRr();
+  renderWallet();
+  renderStats();
+  saveState();
+}
+
+function cashOutRr() {
+  if (!rr.active || rr.pulls === 0) return;
+
+  const payout = rrOffer();
+  const net = payout - rr.bet;
+  rr.active = false;
+  rr.dead = false;
+  payWin(payout);
+
+  ui.rrResult.textContent = t("rr.cashMsg", {
+    payout: format.format(payout),
+    net: format.format(net),
+  });
+  ui.rrResult.className = "result win";
+  toast(t("toast.win", { amount: format.format(net) }));
+
+  renderRr();
+  renderWallet();
+  renderStats();
+  saveState();
+}
+
 function resetTables() {
   blackjack.active = false;
   blackjack.deck = [];
@@ -1389,6 +1541,8 @@ function resetTables() {
   ui.pokerResult.className = "result";
   ui.horseResult.textContent = t("horses.pick");
   ui.horseResult.className = "result";
+
+  resetRr();
 }
 
 /* ---------- Statistik ---------- */
@@ -1785,6 +1939,7 @@ function renderAll() {
   renderPoker();
   renderPokerPaytable();
   renderHorses();
+  renderRr();
   renderDealerBets();
   renderDealerPaytable();
   renderCheatList();
@@ -1802,6 +1957,7 @@ function relocalize() {
     !dealerBusy &&
     !rouletteBusy &&
     !raceRunning &&
+    !rr.active &&
     !blackjack.active &&
     poker.phase !== "holding";
 
@@ -1825,6 +1981,7 @@ function relocalize() {
     renderDealerBets();
     renderDealerPaytable();
     renderHorses();
+    renderRr();
     renderWallet();
     renderStats();
   }
@@ -1845,6 +2002,7 @@ function init() {
 
   buildRouletteTable();
   buildTrack();
+  buildCylinder();
 
   ui.slotSpin.addEventListener("click", spinSlots);
   ui.rouletteSpin.addEventListener("click", spinRoulette);
@@ -1854,6 +2012,8 @@ function init() {
   ui.pokerDeal.addEventListener("click", dealPoker);
   ui.pokerDraw.addEventListener("click", drawPoker);
   ui.horseStart.addEventListener("click", startHorseRace);
+  ui.rrPull.addEventListener("click", pullTrigger);
+  ui.rrCash.addEventListener("click", cashOutRr);
   ui.dealerSpin.addEventListener("click", spinDealer);
   ui.topup.addEventListener("click", topUp);
   ui.reset.addEventListener("click", resetAll);
