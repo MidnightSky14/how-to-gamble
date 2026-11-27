@@ -9,6 +9,7 @@
 /* ---------- Konstanten ---------- */
 
 const STORAGE_KEY = "how-to-gamble/v1";
+const THEME_KEY = "how-to-gamble/theme";
 const START_BALANCE = 1000;
 const TOPUP_AMOUNT = 200;
 const TOPUP_LIMIT = 10; // Nachfüllen erst, wenn weniger als das übrig ist
@@ -101,6 +102,12 @@ const ui = {
   statsGrid: $("stats-grid"),
   topup: $("topup"),
   reset: $("reset"),
+  intro: $("intro"),
+  introStart: $("intro-start"),
+  brand: $("brand-home"),
+  themeToggle: $("theme-toggle"),
+  themeIcon: $("theme-icon"),
+  themeText: $("theme-text"),
 };
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -112,6 +119,40 @@ function toast(message) {
   ui.toast.classList.add("show");
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => ui.toast.classList.remove("show"), 2200);
+}
+
+/* ---------- Design (hell/dunkel) ---------- */
+
+function applyTheme(theme) {
+  const light = theme === "light";
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+  ui.themeIcon.textContent = light ? "🌙" : "☀";
+  ui.themeText.textContent = light ? "Dunkel" : "Hell";
+  ui.themeToggle.setAttribute("aria-pressed", String(light));
+  ui.themeToggle.setAttribute(
+    "aria-label",
+    light ? "Zu dunklem Design wechseln" : "Zu hellem Design wechseln",
+  );
+  try {
+    localStorage.setItem(THEME_KEY, light ? "light" : "dark");
+  } catch {
+    /* Die Design-Wahl ist optional, das Spiel läuft auch ohne Speicher. */
+  }
+}
+
+function initTheme() {
+  let theme = "dark";
+  try {
+    theme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+  } catch {
+    /* Standard bleibt das dunkle Design. */
+  }
+  applyTheme(theme);
+
+  ui.themeToggle.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    applyTheme(next);
+  });
 }
 
 function numberColor(n) {
@@ -459,6 +500,42 @@ function renderStats() {
   renderWallet();
 }
 
+/* ---------- Startbildschirm ---------- */
+
+let introTimer = null;
+
+function startGame() {
+  if (ui.intro.hidden || ui.intro.classList.contains("is-hidden")) return;
+  ui.intro.classList.add("is-hidden");
+  document.body.classList.remove("no-scroll");
+  clearTimeout(introTimer);
+  introTimer = setTimeout(() => {
+    ui.intro.hidden = true;
+  }, 380);
+}
+
+/** Startbildschirm erneut zeigen, ohne Guthaben oder Statistik anzutasten. */
+function showIntro() {
+  if (!ui.intro || !ui.intro.hidden) return;
+  clearTimeout(introTimer);
+  ui.intro.hidden = false;
+  void ui.intro.offsetWidth; // Einblend-Übergang neu starten
+  ui.intro.classList.remove("is-hidden");
+  document.body.classList.add("no-scroll");
+  ui.introStart.focus({ preventScroll: true });
+}
+
+function initIntro() {
+  if (!ui.intro || ui.intro.hidden) return;
+  document.body.classList.add("no-scroll");
+  ui.introStart.addEventListener("click", startGame);
+  ui.brand.addEventListener("click", (event) => {
+    event.preventDefault();
+    window.scrollTo({ top: 0, behavior: "auto" });
+    showIntro();
+  });
+}
+
 /* ---------- Aktionen ---------- */
 
 function topUp() {
@@ -501,6 +578,9 @@ function renderAll() {
 }
 
 function init() {
+  initTheme();
+  initIntro();
+
   ui.tabs.forEach((tab) => {
     tab.addEventListener("click", () => showPanel(tab.dataset.panel));
   });
@@ -513,6 +593,15 @@ function init() {
   ui.reset.addEventListener("click", resetAll);
 
   document.addEventListener("keydown", (event) => {
+    // Solange der Startbildschirm offen ist, startet jede dieser Tasten das Spiel.
+    if (!ui.intro.hidden) {
+      if (event.key === "Enter" || event.code === "Space" || event.key === "Escape") {
+        event.preventDefault();
+        startGame();
+      }
+      return;
+    }
+
     if (event.code !== "Space") return;
     if (document.activeElement instanceof HTMLElement && document.activeElement.tagName === "BUTTON") return;
     const slotsVisible = ui.panels.some((p) => p.id === "panel-slots" && p.classList.contains("is-active"));

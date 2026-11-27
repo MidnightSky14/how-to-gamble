@@ -5,14 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How To Gamble – Spielgeld-Casino</title>
   <meta name="description" content="How To Gamble: Slots und Roulette im Browser, gespielt mit Chips aus Luft. Kein Echtgeld, keine Einzahlung, keine Auszahlung." />
+  <script>
+    // Gespeichertes Design vor dem ersten Zeichnen anwenden, damit nichts aufblitzt.
+    try {
+      if (localStorage.getItem("how-to-gamble/theme") === "light") {
+        document.documentElement.dataset.theme = "light";
+      }
+    } catch (error) {}
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="no-scroll">
+  <div class="intro" id="intro">
+    <div class="intro-inner">
+      <p class="eyebrow">Spielgeld-Casino · kein Echtgeld</p>
+      <h1 class="intro-title">How <span>To</span> Gamble</h1>
+      <p class="intro-tagline">
+        Zwei Spiele, ein Guthaben aus Luft. Die Bank gewinnt am Ende immer – du darfst trotzdem mitspielen.
+      </p>
+      <div class="intro-suits" aria-hidden="true">
+        <span>♠</span><span class="red">♥</span><span>♣</span><span class="red">♦</span>
+      </div>
+      <button class="btn btn-primary btn-lg" id="intro-start" type="button">Chips nehmen &amp; spielen</button>
+      <p class="intro-note">1.000 Start-Chips · keine Anmeldung · keine Einzahlung</p>
+    </div>
+  </div>
+
   <div class="glow glow-a" aria-hidden="true"></div>
   <div class="glow glow-b" aria-hidden="true"></div>
 
   <header class="topbar">
-    <a class="brand" href="#top">
+    <a class="brand" href="#top" id="brand-home" title="Zurück zum Startbildschirm">
       <span class="brand-mark" aria-hidden="true">♠</span>
       <span class="brand-text">How To Gamble</span>
     </a>
@@ -26,7 +49,7 @@
   <main id="top">
     <section class="hero">
       <p class="eyebrow">Spielgeld-Casino · kein Echtgeld</p>
-      <h1>Wie man <em>verliert</em> – und trotzdem Spaß hat.</h1>
+      <h2>Wie man <em>verliert</em> – und trotzdem Spaß hat.</h2>
       <p class="lede">
         Zwei Spiele, offene Quoten, ein Guthaben aus Luft. Setz Chips, die nichts wert sind,
         und finde heraus, wie lange sie halten. Die Bank gewinnt am Ende immer – das ist der Punkt.
@@ -140,6 +163,11 @@
     <p><strong>Nur Spielgeld.</strong> Dieses Spiel hat keinen Echtgeld-Modus: keine Einzahlungen, keine Käufe, keine Auszahlungen. Alle Chips sind erfunden.</p>
     <p class="muted">Wenn Glücksspiel im echten Leben ein Thema ist, hilft die Bundeszentrale für gesundheitliche Aufklärung unter <span class="nowrap">0800 137 27 00</span> (kostenlos, anonym).</p>
   </footer>
+
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Zu hellem Design wechseln">
+    <span class="theme-icon" id="theme-icon" aria-hidden="true">☀</span>
+    <span id="theme-text">Hell</span>
+  </button>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
