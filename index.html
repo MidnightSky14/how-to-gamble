@@ -15,7 +15,7 @@
       }
     } catch (error) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body class="no-scroll">
   <div class="intro" id="intro">
@@ -141,6 +141,7 @@
       <button class="tab" data-panel="poker" role="tab" aria-selected="false" data-i18n="tabs.poker">♠ Poker</button>
       <button class="tab" data-panel="horses" role="tab" aria-selected="false" data-i18n="tabs.horses">🏇 Pferderennen</button>
       <button class="tab" data-panel="russisch" role="tab" aria-selected="false" data-i18n="tabs.rr">💀 Russisch Roulette</button>
+      <button class="tab" data-panel="pets" role="tab" aria-selected="false" data-i18n="tabs.pets">🐾 Pets</button>
       <button class="tab" data-panel="stats" role="tab" aria-selected="false" data-i18n="tabs.stats">📊 Statistik</button>
     </div>
 
@@ -322,6 +323,39 @@
       </div>
     </section>
 
+    <section class="panel" id="panel-pets">
+      <div class="panel-head">
+        <h2 data-i18n="pets.title">Glücks-Pets</h2>
+        <p data-i18n="pets.desc">Ein Dreh am Glücksrad kostet Chips und bringt ein Pet. Jedes Pet gibt dir einen Bonus – je stärker der Bonus, desto seltener ist es.</p>
+      </div>
+
+      <div class="table-card">
+        <div class="pet-stage">
+          <div class="pet-pointer" aria-hidden="true"></div>
+          <div class="pet-wheel" id="pet-wheel" aria-hidden="true"></div>
+        </div>
+
+        <p class="pet-odds" data-i18n="pets.odds">Häufig 60 % · Selten 25 % · Episch 12 % · Legendär 3 %</p>
+        <p class="pet-odds pet-odds--note" data-i18n="pets.luckNote">Glück gibt dir bei Slots, Roulette und Pferderennen eine zweite Chance.</p>
+
+        <div class="machine-bar">
+          <div class="stake">
+            <span class="stake-label" data-i18n="pets.costLabel">Preis</span>
+            <strong class="pet-cost" id="pet-cost">250 Chips</strong>
+          </div>
+          <button class="btn btn-primary" id="pet-spin" type="button" data-i18n="pets.spin">Drehen (250 Chips)</button>
+        </div>
+
+        <p class="pet-status" id="pet-status"></p>
+        <p class="result" id="pet-result" aria-live="polite" data-i18n="pets.ready">Bereit. Dreh am Rad und hol dir ein Pet.</p>
+      </div>
+
+      <div class="pet-collection">
+        <h3 data-i18n="pets.collection">Sammlung</h3>
+        <div class="pet-list" id="pet-list"></div>
+      </div>
+    </section>
+
     <section class="panel" id="panel-dealer">
       <div class="panel-head">
         <h2 data-i18n="dealer.title">Dealer’s Room</h2>
@@ -394,6 +428,24 @@
     <p class="muted" data-i18n-html="footer.help">Wenn Glücksspiel im echten Leben ein Thema ist, hilft die Bundeszentrale für gesundheitliche Aufklärung unter <span class="nowrap">0800 137 27 00</span> (kostenlos, anonym).</p>
   </footer>
 
+  <button class="pet-badge" id="pet-badge" type="button" aria-haspopup="dialog" aria-expanded="false" hidden>
+    <span class="pet-badge-emoji" id="pet-badge-emoji" aria-hidden="true">🐾</span>
+    <span class="pet-badge-boost" id="pet-badge-boost"></span>
+  </button>
+
+  <div class="pet-inventory" id="pet-inventory" hidden>
+    <div class="pet-inventory-backdrop" data-close-inventory></div>
+    <div class="pet-inventory-panel" role="dialog" aria-modal="true" aria-labelledby="pet-inventory-title">
+      <div class="pet-inventory-head">
+        <h2 id="pet-inventory-title" data-i18n="pets.inventory">Deine Pets</h2>
+        <button class="pet-inventory-close" id="pet-inventory-close" type="button" data-i18n-aria-label="pets.close">✕</button>
+      </div>
+      <p class="pet-inventory-count" id="pet-inventory-count"></p>
+      <p class="pet-inventory-hint" data-i18n="pets.inventoryHint">Wähle das Pet, das dich begleiten soll.</p>
+      <div class="pet-list pet-list--inventory" id="pet-inventory-list"></div>
+    </div>
+  </div>
+
   <div class="theme-switch">
     <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Zu hellem Design wechseln">
       <span class="theme-icon" id="theme-icon" aria-hidden="true">☀</span>
@@ -407,7 +459,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="i18n.js?v=9" defer></script>
-  <script src="game.js?v=9" defer></script>
+  <script src="i18n.js?v=14" defer></script>
+  <script src="game.js?v=14" defer></script>
 </body>
 </html>

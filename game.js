@@ -28,6 +28,30 @@ const JACKPOT_UPGRADE_CHANCE = 1 / (SLOT_COMBOS - 1);
 const JACKPOT_CHANCE = 1 / SLOT_COMBOS + (1 - 1 / SLOT_COMBOS) * JACKPOT_UPGRADE_CHANCE;
 const BETS = [10, 25, 50, 100];
 
+/* ---------- Pets ---------- */
+
+const PET_SPIN_COST = 250;
+const PET_DUPLICATE_REFUND = 100;
+
+// Seltenheit bestimmt die Chance am Rad und wie stark der Bonus ist.
+const PET_RARITY = {
+  common: { weight: 60, color: "#5d6f66" },
+  rare: { weight: 25, color: "#3f7fa6" },
+  epic: { weight: 12, color: "#8a5fc0" },
+  legendary: { weight: 3, color: "#c9922c" },
+};
+
+const PETS = [
+  { id: "mimi", name: "Mimi", emoji: "🐱", rarity: "common", type: "win", value: 0.02 },
+  { id: "nugget", name: "Nugget", emoji: "🐹", rarity: "common", type: "luck", value: 0.03 },
+  { id: "foxy", name: "Foxy", emoji: "🦊", rarity: "rare", type: "win", value: 0.05 },
+  { id: "luna", name: "Luna", emoji: "🦉", rarity: "rare", type: "luck", value: 0.06 },
+  { id: "fenrir", name: "Fenrir", emoji: "🐺", rarity: "epic", type: "win", value: 0.1 },
+  { id: "nyx", name: "Nyx", emoji: "🐈‍⬛", rarity: "epic", type: "luck", value: 0.12 },
+  { id: "ignis", name: "Ignis", emoji: "🐉", rarity: "legendary", type: "win", value: 0.2 },
+  { id: "aura", name: "Aura", emoji: "🦄", rarity: "legendary", type: "luck", value: 0.25 },
+];
+
 const RED_NUMBERS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 
 const EVEN_MONEY_BETS = [
@@ -75,6 +99,8 @@ function defaultState() {
     rrBet: 25,
     dealerBet: 100,
     dealerUnlocked: false,
+    pets: [],
+    activePet: null,
     luckUntil: 0,
     selection: null, // { key, label, multiplier, test }
     rounds: 0,
@@ -97,6 +123,10 @@ function loadState() {
     if (!Number.isFinite(state.balance) || state.balance < 0) state.balance = START_BALANCE;
     // Unendlich lässt sich nicht als Zahl speichern – dafür gibt es das Flag.
     if (saved.infiniteBalance) state.balance = Number.POSITIVE_INFINITY;
+    // Unbekannte Pet-IDs (ältere Stände) fallen raus, sonst bleibt alles.
+    if (!Array.isArray(state.pets)) state.pets = [];
+    state.pets = state.pets.filter((id) => PETS.some((pet) => pet.id === id));
+    if (state.activePet && !state.pets.includes(state.activePet)) state.activePet = null;
     return state;
   } catch {
     return defaultState();
@@ -174,6 +204,19 @@ const ui = {
   rrCash: $("rr-cash"),
   rrResult: $("rr-result"),
   rrOffer: $("rr-offer"),
+  petWheel: $("pet-wheel"),
+  petResult: $("pet-result"),
+  petSpin: $("pet-spin"),
+  petCost: $("pet-cost"),
+  petStatus: $("pet-status"),
+  petList: $("pet-list"),
+  petBadge: $("pet-badge"),
+  petBadgeEmoji: $("pet-badge-emoji"),
+  petBadgeBoost: $("pet-badge-boost"),
+  petInventory: $("pet-inventory"),
+  petInventoryList: $("pet-inventory-list"),
+  petInventoryCount: $("pet-inventory-count"),
+  petInventoryClose: $("pet-inventory-close"),
   intro: $("intro"),
   introStart: $("intro-start"),
   brand: $("brand-home"),
@@ -329,6 +372,7 @@ function renderWallet() {
   updateRrButtons();
   ui.dealerSpin.disabled =
     dealerBusy || !state.dealerUnlocked || state.balance < state.dealerBet;
+  if (ui.petSpin) ui.petSpin.disabled = petSpinning || state.balance < PET_SPIN_COST;
 }
 
 /* ---------- Tabs ---------- */
@@ -430,10 +474,11 @@ async function spinSlots() {
 
   let results = ui.reels.map(() => randomSymbol());
 
-  // Glückscode: ein Verlust wird mit 75 % Chance neu ausgewürfelt.
-  if (luckActive()) {
+  // Zweite Chance: Glücks-Pet oder Cheat-Code würfeln einen Verlust neu.
+  const luck = luckChance();
+  if (luck > 0) {
     for (let attempt = 0; attempt < 5 && slotPayout(results, bet) === 0; attempt++) {
-      if (Math.random() >= LUCK_CHANCE) break;
+      if (Math.random() >= luck) break;
       results = ui.reels.map(() => randomSymbol());
     }
   }
@@ -459,7 +504,7 @@ async function spinSlots() {
 
   clearInterval(ticker);
 
-  const payout = slotPayout(results, bet);
+  const payout = boostPayout(slotPayout(results, bet));
   const [a, b, c] = results;
   const triple = a === b && b === c;
 
@@ -574,10 +619,11 @@ async function spinDealer() {
 
   let results = ui.dealerReels.map(() => randomSymbol());
 
-  // Das Glück aus LUCKYME gilt auch hier.
-  if (luckActive()) {
+  // Glück aus LUCKYME und von Pets gilt auch hier.
+  const luck = luckChance();
+  if (luck > 0) {
     for (let attempt = 0; attempt < 5 && dealerPayout(results, bet) === 0; attempt++) {
-      if (Math.random() >= LUCK_CHANCE) break;
+      if (Math.random() >= luck) break;
       results = ui.dealerReels.map(() => randomSymbol());
     }
   }
@@ -601,7 +647,7 @@ async function spinDealer() {
 
   clearInterval(ticker);
 
-  const payout = dealerPayout(results, bet);
+  const payout = boostPayout(dealerPayout(results, bet));
 
   if (payout > 0) {
     payWin(payout);
@@ -746,9 +792,10 @@ async function spinRoulette() {
 
   let result = randomInt(37);
 
-  if (luckActive()) {
+  const luck = luckChance();
+  if (luck > 0) {
     for (let attempt = 0; attempt < 8 && !selection.test(result); attempt++) {
-      if (Math.random() >= LUCK_CHANCE) break;
+      if (Math.random() >= luck) break;
       result = randomInt(37);
     }
   }
@@ -761,7 +808,7 @@ async function spinRoulette() {
   renderRecent();
 
   const won = selection.test(result);
-  const payout = won ? bet * selection.multiplier : 0;
+  const payout = won ? boostPayout(bet * selection.multiplier) : 0;
 
   if (payout > 0) {
     payWin(payout);
@@ -1002,7 +1049,7 @@ function resolveBlackjack() {
     payout = bet;
     message = t("blackjack.bothBlackjack", { bet: format.format(bet) });
   } else if (playerBlackjack) {
-    payout = Math.round(bet * 2.5);
+    payout = boostPayout(Math.round(bet * 2.5));
     message = t("blackjack.playerBlackjack", { net: format.format(payout - bet) });
     tone = "win";
   } else if (dealerBlackjack) {
@@ -1012,11 +1059,11 @@ function resolveBlackjack() {
     message = t("blackjack.bust", { points: player, amount: format.format(bet) });
     tone = "loss";
   } else if (dealer > 21) {
-    payout = bet * 2;
+    payout = boostPayout(bet * 2);
     message = t("blackjack.dealerBust", { points: dealer, bet: format.format(bet) });
     tone = "win";
   } else if (player > dealer) {
-    payout = bet * 2;
+    payout = boostPayout(bet * 2);
     message = t("blackjack.win", {
       player,
       dealer,
@@ -1196,7 +1243,7 @@ function drawPoker() {
   renderPoker();
 
   if (result.multiplier > 1) {
-    const payout = bet * result.multiplier;
+    const payout = boostPayout(bet * result.multiplier);
     payWin(payout);
     ui.pokerResult.textContent = t("poker.winMsg", {
       hand: t(result.labelKey),
@@ -1363,7 +1410,7 @@ async function startHorseRace() {
 
   let winner = pickHorse();
 
-  if (luckActive() && winner !== state.horsePick && Math.random() < LUCK_CHANCE) {
+  if (winner !== state.horsePick && Math.random() < luckChance()) {
     winner = state.horsePick;
   }
 
@@ -1374,7 +1421,7 @@ async function startHorseRace() {
   const factor = horseOdds(horse);
 
   if (state.horsePick === winner) {
-    const payout = Math.round(bet * factor);
+    const payout = boostPayout(Math.round(bet * factor));
     payWin(payout);
     ui.horseResult.textContent = t("horses.winMsg", {
       horse: horseName(winner),
@@ -1433,7 +1480,7 @@ function rrMultiplier(pulls) {
 }
 
 function rrOffer() {
-  return Math.round(rr.bet * rrMultiplier(rr.pulls));
+  return boostPayout(Math.round(rr.bet * rrMultiplier(rr.pulls)));
 }
 
 function updateRrButtons() {
@@ -1740,6 +1787,295 @@ function initIntro() {
   });
 }
 
+/* ============================================================
+   Pets – Glücksrad, Sammlung und Boni
+   ============================================================ */
+
+const PET_SEGMENTS = PETS.length;
+const PET_SEGMENT_ANGLE = 360 / PET_SEGMENTS;
+
+let petSpinning = false;
+let petWheelRotation = 0;
+
+function petById(id) {
+  return PETS.find((pet) => pet.id === id) || null;
+}
+
+function activePet() {
+  return petById(state.activePet);
+}
+
+function petWinBoost() {
+  const pet = activePet();
+  return pet && pet.type === "win" ? pet.value : 0;
+}
+
+function petLuckBoost() {
+  const pet = activePet();
+  return pet && pet.type === "luck" ? pet.value : 0;
+}
+
+/** Gewinn-Boost des aktiven Pets auf eine Auszahlung anwenden. */
+function boostPayout(amount) {
+  const boost = petWinBoost();
+  return boost > 0 ? Math.round(amount * (1 + boost)) : amount;
+}
+
+/** Glück für zweite Chancen: Cheat-Code oder Pet – der bessere Wert zählt. */
+function luckChance() {
+  return Math.max(luckActive() ? LUCK_CHANCE : 0, petLuckBoost());
+}
+
+function petEffectText(pet) {
+  const percent = Math.round(pet.value * 100);
+  return t(pet.type === "win" ? "pets.effect.win" : "pets.effect.luck", { value: percent });
+}
+
+function buildPetWheel() {
+  if (!ui.petWheel) return;
+
+  const stops = PETS.map((pet, index) => {
+    const from = index * PET_SEGMENT_ANGLE;
+    return `${PET_RARITY[pet.rarity].color} ${from}deg ${from + PET_SEGMENT_ANGLE}deg`;
+  });
+  ui.petWheel.style.background = `conic-gradient(from 0deg, ${stops.join(", ")})`;
+
+  ui.petWheel.replaceChildren(
+    ...PETS.map((pet, index) => {
+      const slot = document.createElement("span");
+      slot.className = "pet-slot";
+      // Emoji in die Mitte seines Segments setzen, nicht auf die Kante.
+      slot.style.setProperty("--a", String(index * PET_SEGMENT_ANGLE + PET_SEGMENT_ANGLE / 2));
+      slot.textContent = pet.emoji;
+      return slot;
+    }),
+  );
+}
+
+/** Zieht ein Pet nach Seltenheitsgewicht. */
+function pickPet() {
+  const total = PETS.reduce((sum, pet) => sum + PET_RARITY[pet.rarity].weight, 0);
+  let roll = Math.random() * total;
+  for (const pet of PETS) {
+    roll -= PET_RARITY[pet.rarity].weight;
+    if (roll <= 0) return pet;
+  }
+  return PETS[PETS.length - 1];
+}
+
+function rotatePetWheel(index) {
+  const center = index * PET_SEGMENT_ANGLE + PET_SEGMENT_ANGLE / 2;
+  const current = petWheelRotation % 360;
+  const target = ((-center % 360) + 360) % 360;
+  const delta = ((target - current) % 360 + 360) % 360;
+  petWheelRotation += 360 * 5 + delta;
+  ui.petWheel.style.transform = `rotate(${petWheelRotation}deg)`;
+}
+
+function renderPets() {
+  if (!ui.petList) return;
+
+  ui.petCost.textContent = `${format.format(PET_SPIN_COST)} ${t("unit.chips")}`;
+  ui.petSpin.textContent = t("pets.spin", { cost: format.format(PET_SPIN_COST) });
+  ui.petSpin.disabled = petSpinning || state.balance < PET_SPIN_COST;
+
+  const pet = activePet();
+  ui.petStatus.textContent = pet
+    ? t("pets.boostLine", { name: pet.name, effect: petEffectText(pet) })
+    : t("pets.noPet");
+
+  renderPetBadge();
+  if (ui.petInventory && !ui.petInventory.hidden) renderPetInventory();
+
+  ui.petList.replaceChildren(
+    ...PETS.map((candidate) => {
+      const owned = state.pets.includes(candidate.id);
+      const isActive = state.activePet === candidate.id;
+
+      const card = document.createElement("article");
+      card.className =
+        "pet-card" + (owned ? " is-owned" : " is-locked") + (isActive ? " is-active" : "");
+
+      const emoji = document.createElement("span");
+      emoji.className = "pet-emoji";
+      emoji.textContent = candidate.emoji;
+
+      const body = document.createElement("div");
+      body.className = "pet-body";
+
+      const name = document.createElement("strong");
+      name.textContent = candidate.name;
+
+      const rarity = document.createElement("span");
+      rarity.className = `pet-rarity ${candidate.rarity}`;
+      rarity.textContent = t(`pets.rarity.${candidate.rarity}`);
+
+      const effect = document.createElement("span");
+      effect.className = "pet-effect";
+      effect.textContent = petEffectText(candidate);
+
+      body.append(name, rarity, effect);
+      card.append(emoji, body);
+
+      if (owned) {
+        const action = document.createElement("button");
+        action.type = "button";
+        action.className = "btn btn-ghost pet-action";
+        action.textContent = isActive ? t("pets.active") : t("pets.equip");
+        action.disabled = isActive;
+        action.addEventListener("click", () => {
+          state.activePet = candidate.id;
+          saveState();
+          renderPets();
+          renderStats();
+          toast(t("pets.equipped", { name: candidate.name }));
+        });
+        card.append(action);
+      }
+
+      return card;
+    }),
+  );
+}
+
+/** Kleines Abzeichen unten links: aktives Pet und sein Bonus. */
+function renderPetBadge() {
+  if (!ui.petBadge) return;
+
+  const pet = activePet();
+  ui.petBadge.hidden = state.pets.length === 0;
+  ui.petBadgeEmoji.textContent = pet ? pet.emoji : "🐾";
+  ui.petBadgeBoost.textContent = pet ? `+${Math.round(pet.value * 100)} %` : "";
+  ui.petBadge.dataset.type = pet ? pet.type : "";
+  ui.petBadge.setAttribute("aria-label", t("pets.open"));
+  ui.petBadge.title = pet ? `${pet.name} – ${petEffectText(pet)}` : t("pets.open");
+}
+
+/** Inventar: nur Pets, die schon am Rad gezogen wurden. */
+function renderPetInventory() {
+  if (!ui.petInventoryList) return;
+
+  const owned = PETS.filter((pet) => state.pets.includes(pet.id));
+  ui.petInventoryCount.textContent = t("pets.inventoryCount", {
+    count: owned.length,
+    total: PETS.length,
+  });
+
+  ui.petInventoryList.replaceChildren(
+    ...owned.map((pet) => {
+      const isActive = state.activePet === pet.id;
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "pet-card pet-card--pick" + (isActive ? " is-active" : "");
+      button.disabled = isActive;
+
+      const emoji = document.createElement("span");
+      emoji.className = "pet-emoji";
+      emoji.textContent = pet.emoji;
+
+      const body = document.createElement("div");
+      body.className = "pet-body";
+
+      const name = document.createElement("strong");
+      name.textContent = pet.name;
+
+      const rarity = document.createElement("span");
+      rarity.className = `pet-rarity ${pet.rarity}`;
+      rarity.textContent = t(`pets.rarity.${pet.rarity}`);
+
+      const effect = document.createElement("span");
+      effect.className = "pet-effect";
+      effect.textContent = petEffectText(pet);
+
+      const stateLabel = document.createElement("span");
+      stateLabel.className = "pet-pick-label";
+      stateLabel.textContent = isActive ? t("pets.active") : t("pets.equip");
+
+      body.append(name, rarity, effect);
+      button.append(emoji, body, stateLabel);
+      button.addEventListener("click", () => {
+        state.activePet = pet.id;
+        saveState();
+        renderPets();
+        renderStats();
+        closePetInventory();
+        toast(t("pets.equipped", { name: pet.name }));
+      });
+
+      return button;
+    }),
+  );
+}
+
+function openPetInventory() {
+  if (!state.pets.length) {
+    toast(t("pets.noPetYet"));
+    return;
+  }
+  renderPetInventory();
+  ui.petInventory.hidden = false;
+  ui.petBadge.setAttribute("aria-expanded", "true");
+  document.body.classList.add("no-scroll");
+  ui.petInventoryClose.focus({ preventScroll: true });
+}
+
+function closePetInventory() {
+  if (!ui.petInventory || ui.petInventory.hidden) return;
+  ui.petInventory.hidden = true;
+  ui.petBadge.setAttribute("aria-expanded", "false");
+  if (ui.intro.hidden) document.body.classList.remove("no-scroll");
+  ui.petBadge.focus({ preventScroll: true });
+}
+
+async function spinPetWheel() {
+  if (petSpinning) return;
+  if (state.balance < PET_SPIN_COST) {
+    toast(t("pets.notEnough", { cost: format.format(PET_SPIN_COST) }));
+    return;
+  }
+
+  // Kauf, keine Wette – deshalb ohne takeBet().
+  state.balance -= PET_SPIN_COST;
+  petSpinning = true;
+  ui.petResult.textContent = t("pets.spinning");
+  ui.petResult.className = "result";
+  renderPets();
+  renderWallet();
+  saveState();
+
+  const pet = pickPet();
+  rotatePetWheel(PETS.indexOf(pet));
+
+  await sleep(4000);
+
+  if (state.pets.includes(pet.id)) {
+    state.balance += PET_DUPLICATE_REFUND;
+    ui.petResult.textContent = t("pets.duplicate", {
+      name: pet.name,
+      amount: format.format(PET_DUPLICATE_REFUND),
+    });
+    ui.petResult.className = "result";
+  } else {
+    state.pets.push(pet.id);
+    if (!state.activePet) state.activePet = pet.id;
+    ui.petResult.textContent = t("pets.won", {
+      emoji: pet.emoji,
+      name: pet.name,
+      rarity: t(`pets.rarity.${pet.rarity}`),
+      effect: petEffectText(pet),
+    });
+    ui.petResult.className = "result win";
+    toast(t("pets.wonToast", { name: pet.name }));
+  }
+
+  petSpinning = false;
+  renderPets();
+  renderWallet();
+  renderStats();
+  saveState();
+}
+
 /* ---------- Cheat-Codes ---------- */
 
 const LUCK_DURATION = 2 * 60 * 1000;
@@ -1966,6 +2302,7 @@ function renderAll() {
   renderPokerPaytable();
   renderHorses();
   renderRr();
+  renderPets();
   renderDealerBets();
   renderDealerPaytable();
   renderCheatList();
@@ -2008,6 +2345,7 @@ function relocalize() {
     renderDealerPaytable();
     renderHorses();
     renderRr();
+    renderPets();
     renderWallet();
     renderStats();
   }
@@ -2029,6 +2367,7 @@ function init() {
   buildRouletteTable();
   buildTrack();
   buildCylinder();
+  buildPetWheel();
 
   ui.slotSpin.addEventListener("click", spinSlots);
   ui.rouletteSpin.addEventListener("click", spinRoulette);
@@ -2040,6 +2379,10 @@ function init() {
   ui.horseStart.addEventListener("click", startHorseRace);
   ui.rrPull.addEventListener("click", pullTrigger);
   ui.rrCash.addEventListener("click", cashOutRr);
+  ui.petSpin.addEventListener("click", spinPetWheel);
+  ui.petBadge.addEventListener("click", openPetInventory);
+  ui.petInventoryClose.addEventListener("click", closePetInventory);
+  ui.petInventory.querySelector("[data-close-inventory]").addEventListener("click", closePetInventory);
   ui.dealerSpin.addEventListener("click", spinDealer);
   ui.topup.addEventListener("click", topUp);
   ui.reset.addEventListener("click", resetAll);
@@ -2077,6 +2420,13 @@ function init() {
         event.preventDefault();
         startGame();
       }
+      return;
+    }
+
+    // Escape schließt zuerst das Pet-Inventar.
+    if (event.key === "Escape" && ui.petInventory && !ui.petInventory.hidden) {
+      event.preventDefault();
+      closePetInventory();
       return;
     }
 

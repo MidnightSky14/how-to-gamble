@@ -34,6 +34,14 @@ das Spiel läuft also auch unter `https://<name>.github.io/<repo>/`.
 Die Zahlen sind kein Zufall: Slots, Roulette und Pferderennen sind so gebaut, dass die Quote der Anzeige
 entspricht. Wer lange genug spielt, verliert – genau das ist der Punkt des Spiels.
 
+## Pets
+
+Pets gibt es nur am Glücksrad im Tab **Pets**: ein Dreh kostet 250 Chips. Es gibt acht Pets in vier
+Seltenheiten (Häufig 60 %, Selten 25 %, Episch 12 %, Legendär 3 %). Jedes Pet hat einen Bonus, den du
+ausrüsten kannst – entweder **Gewinn** (Prozent auf jede Auszahlung) oder **Glück** (zweite Chance bei
+Slots, Roulette und Pferderennen). Je stärker der Bonus, desto seltener das Pet. Ein Pet, das du schon
+besitzt, bringt beim nächsten Dreh 100 Chips zurück. Reset löscht die Sammlung.
+
 ## Cheat-Codes
 
 Auf dem Startbildschirm oder in der Cheat-Leiste unten eingeben (Groß-/Kleinschreibung egal):
