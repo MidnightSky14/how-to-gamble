@@ -1,0 +1,979 @@
+"use strict";
+
+/* ============================================================
+   How To Gamble – Sprachen
+   Deutsch, Englisch, Französisch, Russisch.
+   Reines Browser-JavaScript, kein Build, keine Abhängigkeiten.
+   ============================================================ */
+
+const LANG_KEY = "how-to-gamble/lang";
+
+const LANG_LOCALES = {
+  de: "de-DE",
+  en: "en-US",
+  fr: "fr-FR",
+  ru: "ru-RU",
+};
+
+const TRANSLATIONS = {
+  de: {
+    "page.title": "How To Gamble – Spielgeld-Casino",
+    "page.description":
+      "How To Gamble: Slots und Roulette im Browser, gespielt mit Chips aus Luft. Kein Echtgeld, keine Einzahlung, keine Auszahlung.",
+
+    "intro.eyebrow": "Spielgeld-Casino · kein Echtgeld",
+    "intro.tagline":
+      "Fünf Spiele, ein Guthaben aus Luft. Die Bank gewinnt am Ende immer – du darfst trotzdem mitspielen.",
+    "intro.start": "Chips nehmen & spielen",
+    "intro.note": "1.000 Start-Chips · keine Anmeldung · keine Einzahlung",
+    "lang.label": "Sprache",
+
+    "cheat.label": "Cheat-Code",
+    "cheat.placeholder": "z. B. GELD",
+    "cheat.submit": "Einlösen",
+    "cheat.hint": "Unbekannter Code? Probier GELD.",
+    "cheat.title": "Cheat-Codes",
+    "cheat.open": "Cheat-Codes einblenden",
+    "cheat.close": "Cheat-Codes ausblenden",
+
+    "brand.home": "Zurück zum Startbildschirm",
+    "wallet.label": "Guthaben",
+    "wallet.unit": "Chips",
+
+    "hero.title": "Wie man <em>verliert</em> – und trotzdem Spaß hat.",
+    "hero.lede":
+      "Fünf Spiele, offene Quoten, ein Guthaben aus Luft. Setz Chips, die nichts wert sind, und finde heraus, wie lange sie halten. Die Bank gewinnt am Ende immer – das ist der Punkt.",
+
+    "tabs.slots": "🎰 Slots",
+    "tabs.roulette": "🎡 Roulette",
+    "tabs.blackjack": "🃏 Blackjack",
+    "tabs.poker": "♠ Poker",
+    "tabs.horses": "🏇 Pferderennen",
+    "tabs.stats": "📊 Statistik",
+
+    "stake.label": "Einsatz",
+
+    "slots.title": "Glückswalze",
+    "slots.desc":
+      "Drei gleiche Symbole zahlen aus. Zwei gleiche geben deinen Einsatz zurück. Alles andere ist weg.",
+    "slots.spin": "Drehen",
+    "slots.ready": "Bereit. Einsatz wählen, dann drehen.",
+    "slots.spinning": "Die Walzen drehen …",
+    "slots.triple": "Dreimal {symbol} – {payout} Chips zurück! (+{net})",
+    "slots.pairMsg": "Zwei gleiche – Einsatz zurück ({payout} Chips).",
+    "slots.loss": "Nichts. −{amount} Chips.",
+    "paytable.title": "Auszahlung pro Einsatz",
+    "slots.pair": "zwei gleiche",
+    "slots.pairValue": "1× (Einsatz zurück)",
+
+    "roulette.title": "Roulette",
+    "roulette.desc":
+      "37 Fächer, eine Kugel. Einfache Chancen zahlen 2×, eine einzelne Zahl 36×.",
+    "roulette.recent": "Letzte Zahlen",
+    "roulette.choose": "Wähle ein Feld für deine Wette.",
+    "roulette.selectionHtml":
+      "Deine Wette: <strong>{label}</strong> · {bet} Chips · Auszahlung {mult}×",
+    "roulette.needBet": "Wähle zuerst ein Feld.",
+    "roulette.rolling": "Die Kugel läuft …",
+    "roulette.winHtml":
+      "<strong>{n}</strong> ({color}) – {bet} gewinnt: <strong>+{net}</strong> Chips.",
+    "roulette.lossHtml":
+      "<strong>{n}</strong> ({color}) – {bet} verliert: −{amount} Chips.",
+    "roulette.numberAria": "Zahl {n} {color}",
+
+    "bet.red": "Rot",
+    "bet.black": "Schwarz",
+    "bet.even": "Gerade",
+    "bet.odd": "Ungerade",
+    "bet.low": "1 – 18",
+    "bet.high": "19 – 36",
+    "bet.number": "Zahl {n}",
+
+    "color.red": "rot",
+    "color.black": "schwarz",
+    "color.green": "grün",
+
+    "blackjack.title": "Blackjack",
+    "blackjack.desc":
+      "Näher an 21 als die Bank, ohne darüber zu gehen. Ein Blackjack zahlt 3:2, bei Gleichstand geht der Einsatz zurück.",
+    "blackjack.dealer": "Bank",
+    "blackjack.player": "Du",
+    "blackjack.hit": "Karte",
+    "blackjack.stand": "Halten",
+    "blackjack.deal": "Geben",
+    "blackjack.ready": "Bereit. Einsatz wählen und geben lassen.",
+    "blackjack.turn": "Dein Zug: Karte nehmen oder halten?",
+    "blackjack.bust": "Überkauft mit {points}. −{amount} Chips.",
+    "blackjack.bothBlackjack":
+      "Blackjack gegen Blackjack – Gleichstand, {bet} Chips zurück.",
+    "blackjack.playerBlackjack": "Blackjack! +{net} Chips.",
+    "blackjack.dealerBlackjack": "Die Bank hat Blackjack. −{amount} Chips.",
+    "blackjack.dealerBust": "Die Bank überkauft sich mit {points}. +{bet} Chips.",
+    "blackjack.win": "{player} gegen {dealer} – gewonnen. +{bet} Chips.",
+    "blackjack.push": "{player} gegen {dealer} – Gleichstand, Einsatz zurück.",
+    "blackjack.loss": "{player} gegen {dealer} – verloren. −{bet} Chips.",
+
+    "poker.title": "Poker",
+    "poker.desc":
+      "Five-Card-Draw gegen die Auszahlungstabelle: Karten anklicken, die bleiben sollen, den Rest tauschen. Ab einem Paar Buben gibt es Geld.",
+    "poker.draw": "Tauschen",
+    "poker.deal": "Geben",
+    "poker.ready": "Bereit. Einsatz wählen und geben lassen.",
+    "poker.holdPrompt": "Karten anklicken, die bleiben sollen – dann tauschen.",
+    "poker.winMsg": "{hand} – {mult}×, +{net} Chips.",
+    "poker.loss": "Nichts dabei. −{bet} Chips.",
+    "poker.held": "HALTEN",
+    "poker.hold": "halten",
+    "poker.discard": "tauschen",
+
+    "poker.hand.royal": "Royal Flush",
+    "poker.hand.straightFlush": "Straight Flush",
+    "poker.hand.four": "Vierling",
+    "poker.hand.fullHouse": "Full House",
+    "poker.hand.flush": "Flush",
+    "poker.hand.straight": "Straße",
+    "poker.hand.three": "Drilling",
+    "poker.hand.twoPair": "Zwei Paare",
+    "poker.hand.jacks": "Paar Buben oder besser",
+
+    "horses.title": "Pferderennen",
+    "horses.desc":
+      "Fünf Pferde, Quoten wie beim Buchmacher: rund 90 Cent von jedem Euro kommen zurück. Wette setzen, Rennen starten, zittern.",
+    "horses.start": "Rennen starten",
+    "horses.pick": "Wähle ein Pferd.",
+    "horses.needPick": "Wähle zuerst ein Pferd.",
+    "horses.running": "Sie sind unterwegs …",
+    "horses.winMsg": "{horse} gewinnt – +{net} Chips.",
+    "horses.lossMsg": "{horse} gewinnt. Deine Wahl war es nicht: −{bet} Chips.",
+
+    "horse.1": "Zuckerstück",
+    "horse.2": "Nebelwind",
+    "horse.3": "Grappa",
+    "horse.4": "Hufeisen-Heinz",
+    "horse.5": "Letzte Runde",
+
+    "dealer.title": "Dealer’s Room",
+    "dealer.desc":
+      "Der Raum hinter dem Code: dieselben Walzen, aber jeder Gewinn zählt zehnfach. Gespielt wird mit dem Guthaben von oben.",
+    "dealer.spin": "Drehen",
+    "dealer.ready": "Bereit. Zehnfache Auszahlung, gleiche Walzen.",
+    "dealer.spinning": "Die große Walze dreht …",
+    "dealer.winMsg": "{reels} – {payout} Chips, zehnfach! (+{net})",
+    "dealer.loss": "Nichts. −{amount} Chips.",
+    "dealer.toast": "Dealer’s Room: +{net} Chips",
+    "dealer.already": "Der Dealer wartet schon auf dich.",
+    "dealer.unlocked": "Der Dealer öffnet seine Tür …",
+
+    "stats.title": "Deine Bilanz",
+    "stats.desc": "Alle Zahlen seit dem letzten Zurücksetzen – gespeichert in diesem Browser.",
+    "stats.balance": "Guthaben",
+    "stats.rounds": "Runden",
+    "stats.wagered": "Gesetzt",
+    "stats.won": "Gewonnen",
+    "stats.net": "Bilanz",
+    "stats.biggest": "Größter Einzelgewinn",
+    "stats.topup": "Chips nachfüllen (+200)",
+    "stats.reset": "Alles zurücksetzen",
+
+    "howto.title": "Wie es funktioniert",
+    "howto.1.title": "Der Einsatz verschwindet zuerst",
+    "howto.1.body":
+      "Jeder Dreh kostet deinen Einsatz – sofort, unwiderruflich. Erst danach entscheidet der Zufall, ob etwas zurückkommt.",
+    "howto.2.title": "Die Quoten sind offen",
+    "howto.2.body":
+      "Die Slots zahlen im Schnitt rund 83 % der Einsätze aus, Roulette rund 97,3 %. Der Rest bleibt bei der Bank.",
+    "howto.3.title": "Mehr Drehen hilft nicht",
+    "howto.3.body":
+      "Jeder Dreh ist unabhängig. Es gibt keinen heißen Automaten und keine Zahl, die „fällig“ ist – auch wenn es sich so anfühlt.",
+    "howto.4.title": "Verluste jagen kostet am meisten",
+    "howto.4.body":
+      "Wer nach einem Verlust den Einsatz verdoppelt, ist schneller pleite als mit konstanten Einsätzen. Das ist Mathematik, kein Pech.",
+
+    "footer.legal":
+      "<strong>Nur Spielgeld.</strong> Dieses Spiel hat keinen Echtgeld-Modus: keine Einzahlungen, keine Käufe, keine Auszahlungen. Alle Chips sind erfunden.",
+    "footer.help":
+      "Wenn Glücksspiel im echten Leben ein Thema ist, hilft die Bundeszentrale für gesundheitliche Aufklärung unter <span class=\"nowrap\">0800 137 27 00</span> (kostenlos, anonym).",
+
+    "theme.light": "Hell",
+    "theme.dark": "Dunkel",
+    "theme.toLight": "Zu hellem Design wechseln",
+    "theme.toDark": "Zu dunklem Design wechseln",
+
+    "rank.jack": "B",
+    "rank.queen": "D",
+    "unit.chips": "Chips",
+
+    "toast.notEnough": "Nicht genug Chips. Setz weniger oder füll nach.",
+    "toast.win": "Gewinn: +{amount} Chips",
+    "topup.limit": "Nachfüllen geht erst unter {limit} Chips.",
+    "topup.done": "+{amount} Chips. Bitte nicht für bare Münze nehmen.",
+    "reset.confirm": "Guthaben und Statistik auf den Startwert zurücksetzen?",
+    "reset.done": "Alles zurückgesetzt. Frisches Spielgeld.",
+
+    "cheat.empty": "Erst einen Code eingeben.",
+    "cheat.unknown": "„{code}“ ist kein Code.",
+    "cheat.redeemed": "{label} – eingelöst.",
+    "cheat.credited": "{label} gutgeschrieben.",
+    "cheat.zeroDone": "Guthaben auf 0. Jetzt wird es ernst.",
+    "cheat.zeroToast": "Guthaben geleert.",
+    "cheat.luckDone": "Glück läuft – 2 Minuten lang.",
+    "cheat.luckToast": "🍀 +75 % Glück für 2 Minuten.",
+    "cheat.codes.geld": "+1.000 Chips",
+    "cheat.codes.reich": "+10.000 Chips",
+    "cheat.codes.alles": "+100.000 Chips",
+    "cheat.codes.null": "Guthaben auf 0",
+    "cheat.codes.luck": "+75 % Glück für 2 Minuten",
+    "cheat.codes.dealer": "Geheimes Spiel",
+    "cheat.codes.max": "Unendlich Chips",
+    "cheat.maxDone": "Der Host heißt Max. Guthaben: ∞.",
+    "cheat.maxToast": "∞ Chips – für immer.",
+    "poker.push": "{hand} – Einsatz zurück ({bet} Chips).",
+  },
+
+  en: {
+    "page.title": "How To Gamble – Play-money casino",
+    "page.description":
+      "How To Gamble: slots and roulette in your browser, played with chips out of thin air. No real money, no deposits, no payouts.",
+
+    "intro.eyebrow": "Play-money casino · no real money",
+    "intro.tagline":
+      "Five games, one bankroll out of thin air. The house always wins in the end – you can still play along.",
+    "intro.start": "Take chips & play",
+    "intro.note": "1,000 starting chips · no sign-up · no deposit",
+    "lang.label": "Language",
+
+    "cheat.label": "Cheat code",
+    "cheat.placeholder": "e.g. GELD",
+    "cheat.submit": "Redeem",
+    "cheat.hint": "Don't know a code? Try GELD.",
+    "cheat.title": "Cheat codes",
+    "cheat.open": "Show cheat codes",
+    "cheat.close": "Hide cheat codes",
+
+    "brand.home": "Back to the start screen",
+    "wallet.label": "Balance",
+    "wallet.unit": "chips",
+
+    "hero.title": "How to <em>lose</em> – and still have fun.",
+    "hero.lede":
+      "Five games, open odds, a bankroll out of thin air. Bet chips that are worth nothing and find out how long they last. The house always wins in the end – that's the point.",
+
+    "tabs.slots": "🎰 Slots",
+    "tabs.roulette": "🎡 Roulette",
+    "tabs.blackjack": "🃏 Blackjack",
+    "tabs.poker": "♠ Poker",
+    "tabs.horses": "🏇 Horse racing",
+    "tabs.stats": "📊 Stats",
+
+    "stake.label": "Bet",
+
+    "slots.title": "Lucky Reels",
+    "slots.desc":
+      "Three matching symbols pay out. Two matching symbols return your bet. Everything else is gone.",
+    "slots.spin": "Spin",
+    "slots.ready": "Ready. Pick a bet, then spin.",
+    "slots.spinning": "The reels are spinning …",
+    "slots.triple": "Three {symbol} – {payout} chips back! (+{net})",
+    "slots.pairMsg": "Two matching – bet back ({payout} chips).",
+    "slots.loss": "Nothing. −{amount} chips.",
+    "paytable.title": "Payout per bet",
+    "slots.pair": "two matching",
+    "slots.pairValue": "1× (bet back)",
+
+    "roulette.title": "Roulette",
+    "roulette.desc":
+      "37 pockets, one ball. Even-money bets pay 2×, a single number 36×.",
+    "roulette.recent": "Last numbers",
+    "roulette.choose": "Pick a field for your bet.",
+    "roulette.selectionHtml":
+      "Your bet: <strong>{label}</strong> · {bet} chips · pays {mult}×",
+    "roulette.needBet": "Pick a field first.",
+    "roulette.rolling": "The ball is rolling …",
+    "roulette.winHtml":
+      "<strong>{n}</strong> ({color}) – {bet} wins: <strong>+{net}</strong> chips.",
+    "roulette.lossHtml":
+      "<strong>{n}</strong> ({color}) – {bet} loses: −{amount} chips.",
+    "roulette.numberAria": "Number {n} {color}",
+
+    "bet.red": "Red",
+    "bet.black": "Black",
+    "bet.even": "Even",
+    "bet.odd": "Odd",
+    "bet.low": "1 – 18",
+    "bet.high": "19 – 36",
+    "bet.number": "Number {n}",
+
+    "color.red": "red",
+    "color.black": "black",
+    "color.green": "green",
+
+    "blackjack.title": "Blackjack",
+    "blackjack.desc":
+      "Get closer to 21 than the bank without going over. A blackjack pays 3:2, a tie returns your bet.",
+    "blackjack.dealer": "Bank",
+    "blackjack.player": "You",
+    "blackjack.hit": "Hit",
+    "blackjack.stand": "Stand",
+    "blackjack.deal": "Deal",
+    "blackjack.ready": "Ready. Pick a bet and deal.",
+    "blackjack.turn": "Your move: hit or stand?",
+    "blackjack.bust": "Bust with {points}. −{amount} chips.",
+    "blackjack.bothBlackjack":
+      "Blackjack against blackjack – push, {bet} chips back.",
+    "blackjack.playerBlackjack": "Blackjack! +{net} chips.",
+    "blackjack.dealerBlackjack": "The bank has blackjack. −{amount} chips.",
+    "blackjack.dealerBust": "The bank busts with {points}. +{bet} chips.",
+    "blackjack.win": "{player} against {dealer} – you win. +{bet} chips.",
+    "blackjack.push": "{player} against {dealer} – push, bet back.",
+    "blackjack.loss": "{player} against {dealer} – you lose. −{bet} chips.",
+
+    "poker.title": "Poker",
+    "poker.desc":
+      "Five-card draw against the paytable: click the cards you want to keep, then swap the rest. A pair of jacks or better pays.",
+    "poker.draw": "Swap",
+    "poker.deal": "Deal",
+    "poker.ready": "Ready. Pick a bet and deal.",
+    "poker.holdPrompt": "Click the cards you want to keep – then swap.",
+    "poker.winMsg": "{hand} – {mult}×, +{net} chips.",
+    "poker.loss": "Nothing there. −{bet} chips.",
+    "poker.held": "HOLD",
+    "poker.hold": "hold",
+    "poker.discard": "swap",
+
+    "poker.hand.royal": "Royal Flush",
+    "poker.hand.straightFlush": "Straight Flush",
+    "poker.hand.four": "Four of a Kind",
+    "poker.hand.fullHouse": "Full House",
+    "poker.hand.flush": "Flush",
+    "poker.hand.straight": "Straight",
+    "poker.hand.three": "Three of a Kind",
+    "poker.hand.twoPair": "Two Pair",
+    "poker.hand.jacks": "Pair of Jacks or better",
+
+    "horses.title": "Horse racing",
+    "horses.desc":
+      "Five horses, bookmaker odds: about 90 cents of every euro comes back. Place a bet, start the race, hold your breath.",
+    "horses.start": "Start race",
+    "horses.pick": "Pick a horse.",
+    "horses.needPick": "Pick a horse first.",
+    "horses.running": "And they're off …",
+    "horses.winMsg": "{horse} wins – +{net} chips.",
+    "horses.lossMsg": "{horse} wins. Not your pick: −{bet} chips.",
+
+    "horse.1": "Sugar Cube",
+    "horse.2": "Misty Wind",
+    "horse.3": "Grappa",
+    "horse.4": "Horseshoe Harry",
+    "horse.5": "Last Round",
+
+    "dealer.title": "Dealer’s Room",
+    "dealer.desc":
+      "The room behind the code: same reels, but every win counts tenfold. Played with the balance up top.",
+    "dealer.spin": "Spin",
+    "dealer.ready": "Ready. Tenfold payout, same reels.",
+    "dealer.spinning": "The big reel is spinning …",
+    "dealer.winMsg": "{reels} – {payout} chips, tenfold! (+{net})",
+    "dealer.loss": "Nothing. −{amount} chips.",
+    "dealer.toast": "Dealer’s Room: +{net} chips",
+    "dealer.already": "The dealer is already waiting for you.",
+    "dealer.unlocked": "The dealer opens the door …",
+
+    "stats.title": "Your record",
+    "stats.desc": "All numbers since the last reset – saved in this browser.",
+    "stats.balance": "Balance",
+    "stats.rounds": "Rounds",
+    "stats.wagered": "Wagered",
+    "stats.won": "Won",
+    "stats.net": "Net",
+    "stats.biggest": "Biggest single win",
+    "stats.topup": "Top up chips (+200)",
+    "stats.reset": "Reset everything",
+
+    "howto.title": "How it works",
+    "howto.1.title": "The bet disappears first",
+    "howto.1.body":
+      "Every spin costs your bet – immediately, irrevocably. Only then does chance decide whether anything comes back.",
+    "howto.2.title": "The odds are open",
+    "howto.2.body":
+      "The slots pay out about 83 % of bets on average, roulette about 97.3 %. The rest stays with the house.",
+    "howto.3.title": "Spinning more doesn't help",
+    "howto.3.body":
+      "Every spin is independent. There is no hot machine and no number that is \u201Cdue\u201D – even if it feels that way.",
+    "howto.4.title": "Chasing losses costs the most",
+    "howto.4.body":
+      "Doubling your bet after a loss gets you broke faster than flat betting. That's maths, not bad luck.",
+
+    "footer.legal":
+      "<strong>Play money only.</strong> This game has no real-money mode: no deposits, no purchases, no payouts. Every chip is made up.",
+    "footer.help":
+      "If gambling is a real-life issue for you, help is available – in Germany from the Federal Centre for Health Education on <span class=\"nowrap\">0800 137 27 00</span> (free, anonymous).",
+
+    "theme.light": "Light",
+    "theme.dark": "Dark",
+    "theme.toLight": "Switch to light mode",
+    "theme.toDark": "Switch to dark mode",
+
+    "rank.jack": "J",
+    "rank.queen": "Q",
+    "unit.chips": "chips",
+
+    "toast.notEnough": "Not enough chips. Bet less or top up.",
+    "toast.win": "Win: +{amount} chips",
+    "topup.limit": "Top-up only works below {limit} chips.",
+    "topup.done": "+{amount} chips. Don't take it for real money.",
+    "reset.confirm": "Reset balance and stats to the starting values?",
+    "reset.done": "All reset. Fresh play money.",
+
+    "cheat.empty": "Enter a code first.",
+    "cheat.unknown": "\u201C{code}\u201D is not a code.",
+    "cheat.redeemed": "{label} – redeemed.",
+    "cheat.credited": "{label} credited.",
+    "cheat.zeroDone": "Balance at 0. Now it gets serious.",
+    "cheat.zeroToast": "Balance emptied.",
+    "cheat.luckDone": "Luck is running – for 2 minutes.",
+    "cheat.luckToast": "🍀 +75 % luck for 2 minutes.",
+    "cheat.codes.geld": "+1,000 chips",
+    "cheat.codes.reich": "+10,000 chips",
+    "cheat.codes.alles": "+100,000 chips",
+    "cheat.codes.null": "Balance to 0",
+    "cheat.codes.luck": "+75 % luck for 2 minutes",
+    "cheat.codes.dealer": "Secret game",
+    "cheat.codes.max": "Infinite chips",
+    "cheat.maxDone": "The host is called Max. Balance: ∞.",
+    "cheat.maxToast": "∞ chips – forever.",
+    "poker.push": "{hand} – bet returned ({bet} chips).",
+  },
+
+  fr: {
+    "page.title": "How To Gamble – Casino de jeu fictif",
+    "page.description":
+      "How To Gamble : machines à sous et roulette dans le navigateur, avec des jetons sortis de nulle part. Pas d'argent réel, pas de dépôt, pas de gain.",
+
+    "intro.eyebrow": "Casino de jeu fictif · argent fictif uniquement",
+    "intro.tagline":
+      "Cinq jeux, une cagnotte sortie de nulle part. La banque gagne toujours à la fin – tu peux quand même jouer.",
+    "intro.start": "Prendre des jetons & jouer",
+    "intro.note": "1 000 jetons de départ · sans inscription · sans dépôt",
+    "lang.label": "Langue",
+
+    "cheat.label": "Code secret",
+    "cheat.placeholder": "p. ex. GELD",
+    "cheat.submit": "Valider",
+    "cheat.hint": "Code inconnu ? Essaie GELD.",
+    "cheat.title": "Codes secrets",
+    "cheat.open": "Afficher les codes secrets",
+    "cheat.close": "Masquer les codes secrets",
+
+    "brand.home": "Retour à l'écran d'accueil",
+    "wallet.label": "Solde",
+    "wallet.unit": "jetons",
+
+    "hero.title": "Comment <em>perdre</em> – et quand même s'amuser.",
+    "hero.lede":
+      "Cinq jeux, des cotes affichées, une cagnotte sortie de nulle part. Mise des jetons qui ne valent rien et découvre combien de temps ils tiennent. La banque gagne toujours à la fin – c'est le principe.",
+
+    "tabs.slots": "🎰 Machines",
+    "tabs.roulette": "🎡 Roulette",
+    "tabs.blackjack": "🃏 Blackjack",
+    "tabs.poker": "♠ Poker",
+    "tabs.horses": "🏇 Courses",
+    "tabs.stats": "📊 Stats",
+
+    "stake.label": "Mise",
+
+    "slots.title": "Rouleaux de la chance",
+    "slots.desc":
+      "Trois symboles identiques paient. Deux symboles identiques te rendent ta mise. Tout le reste est perdu.",
+    "slots.spin": "Tourner",
+    "slots.ready": "Prêt. Choisis une mise, puis tourne.",
+    "slots.spinning": "Les rouleaux tournent …",
+    "slots.triple": "Trois {symbol} – {payout} jetons rendus ! (+{net})",
+    "slots.pairMsg": "Deux identiques – mise rendue ({payout} jetons).",
+    "slots.loss": "Rien. −{amount} jetons.",
+    "paytable.title": "Paiement par mise",
+    "slots.pair": "deux identiques",
+    "slots.pairValue": "1× (mise rendue)",
+
+    "roulette.title": "Roulette",
+    "roulette.desc":
+      "37 cases, une bille. Les chances simples paient 2×, un numéro plein 36×.",
+    "roulette.recent": "Derniers numéros",
+    "roulette.choose": "Choisis une case pour ta mise.",
+    "roulette.selectionHtml":
+      "Ta mise : <strong>{label}</strong> · {bet} jetons · paiement {mult}×",
+    "roulette.needBet": "Choisis d'abord une case.",
+    "roulette.rolling": "La bille tourne …",
+    "roulette.winHtml":
+      "<strong>{n}</strong> ({color}) – {bet} gagne : <strong>+{net}</strong> jetons.",
+    "roulette.lossHtml":
+      "<strong>{n}</strong> ({color}) – {bet} perd : −{amount} jetons.",
+    "roulette.numberAria": "Numéro {n} {color}",
+
+    "bet.red": "Rouge",
+    "bet.black": "Noir",
+    "bet.even": "Pair",
+    "bet.odd": "Impair",
+    "bet.low": "1 – 18",
+    "bet.high": "19 – 36",
+    "bet.number": "Numéro {n}",
+
+    "color.red": "rouge",
+    "color.black": "noir",
+    "color.green": "vert",
+
+    "blackjack.title": "Blackjack",
+    "blackjack.desc":
+      "Approche-toi de 21 sans dépasser, plus près que la banque. Un blackjack paie 3:2, une égalité rend la mise.",
+    "blackjack.dealer": "Banque",
+    "blackjack.player": "Toi",
+    "blackjack.hit": "Carte",
+    "blackjack.stand": "Rester",
+    "blackjack.deal": "Donner",
+    "blackjack.ready": "Prêt. Choisis une mise et fais donner.",
+    "blackjack.turn": "À toi : une carte ou tu restes ?",
+    "blackjack.bust": "Dépassé avec {points}. −{amount} jetons.",
+    "blackjack.bothBlackjack":
+      "Blackjack contre blackjack – égalité, {bet} jetons rendus.",
+    "blackjack.playerBlackjack": "Blackjack ! +{net} jetons.",
+    "blackjack.dealerBlackjack": "La banque a un blackjack. −{amount} jetons.",
+    "blackjack.dealerBust": "La banque dépasse avec {points}. +{bet} jetons.",
+    "blackjack.win": "{player} contre {dealer} – gagné. +{bet} jetons.",
+    "blackjack.push": "{player} contre {dealer} – égalité, mise rendue.",
+    "blackjack.loss": "{player} contre {dealer} – perdu. −{bet} jetons.",
+
+    "poker.title": "Poker",
+    "poker.desc":
+      "Five-card draw contre la table de paiement : clique les cartes à garder, puis échange le reste. Une paire de valets ou mieux paie.",
+    "poker.draw": "Échanger",
+    "poker.deal": "Donner",
+    "poker.ready": "Prêt. Choisis une mise et fais donner.",
+    "poker.holdPrompt": "Clique les cartes à garder – puis échange.",
+    "poker.winMsg": "{hand} – {mult}×, +{net} jetons.",
+    "poker.loss": "Rien là-dedans. −{bet} jetons.",
+    "poker.held": "GARDER",
+    "poker.hold": "garder",
+    "poker.discard": "échanger",
+
+    "poker.hand.royal": "Quinte royale",
+    "poker.hand.straightFlush": "Quinte flush",
+    "poker.hand.four": "Carré",
+    "poker.hand.fullHouse": "Full",
+    "poker.hand.flush": "Couleur",
+    "poker.hand.straight": "Quinte",
+    "poker.hand.three": "Brelan",
+    "poker.hand.twoPair": "Deux paires",
+    "poker.hand.jacks": "Paire de valets ou mieux",
+
+    "horses.title": "Courses de chevaux",
+    "horses.desc":
+      "Cinq chevaux, des cotes de bookmaker : environ 90 centimes par euro reviennent. Mise, départ, retiens ton souffle.",
+    "horses.start": "Lancer la course",
+    "horses.pick": "Choisis un cheval.",
+    "horses.needPick": "Choisis d'abord un cheval.",
+    "horses.running": "Et c'est parti …",
+    "horses.winMsg": "{horse} gagne – +{net} jetons.",
+    "horses.lossMsg": "{horse} gagne. Pas ton choix : −{bet} jetons.",
+
+    "horse.1": "P'tit Sucre",
+    "horse.2": "Vent de brume",
+    "horse.3": "Grappa",
+    "horse.4": "Fer-à-cheval Henri",
+    "horse.5": "Dernier tour",
+
+    "dealer.title": "La salle du dealer",
+    "dealer.desc":
+      "La salle derrière le code : mêmes rouleaux, mais chaque gain compte dix fois plus. Tu joues avec le solde en haut.",
+    "dealer.spin": "Tourner",
+    "dealer.ready": "Prêt. Paiement décuplé, mêmes rouleaux.",
+    "dealer.spinning": "Le grand rouleau tourne …",
+    "dealer.winMsg": "{reels} – {payout} jetons, décuplé ! (+{net})",
+    "dealer.loss": "Rien. −{amount} jetons.",
+    "dealer.toast": "Salle du dealer : +{net} jetons",
+    "dealer.already": "Le dealer t'attend déjà.",
+    "dealer.unlocked": "Le dealer ouvre sa porte …",
+
+    "stats.title": "Ton bilan",
+    "stats.desc":
+      "Tous les chiffres depuis la dernière remise à zéro – enregistrés dans ce navigateur.",
+    "stats.balance": "Solde",
+    "stats.rounds": "Manches",
+    "stats.wagered": "Misé",
+    "stats.won": "Gagné",
+    "stats.net": "Bilan",
+    "stats.biggest": "Plus gros gain",
+    "stats.topup": "Recharger des jetons (+200)",
+    "stats.reset": "Tout réinitialiser",
+
+    "howto.title": "Comment ça marche",
+    "howto.1.title": "La mise disparaît d'abord",
+    "howto.1.body":
+      "Chaque tour coûte ta mise – tout de suite, sans retour. Ensuite seulement, le hasard décide si quelque chose revient.",
+    "howto.2.title": "Les cotes sont affichées",
+    "howto.2.body":
+      "Les machines paient en moyenne environ 83 % des mises, la roulette environ 97,3 %. Le reste va à la banque.",
+    "howto.3.title": "Tourner plus n'aide pas",
+    "howto.3.body":
+      "Chaque tour est indépendant. Il n'y a pas de machine chaude ni de numéro « en retard » – même si ça en a l'air.",
+    "howto.4.title": "Courir après ses pertes coûte le plus cher",
+    "howto.4.body":
+      "Doubler sa mise après une perte mène à la ruine plus vite qu'une mise constante. C'est des maths, pas de la malchance.",
+
+    "footer.legal":
+      "<strong>Argent fictif uniquement.</strong> Ce jeu n'a pas de mode argent réel : aucun dépôt, aucun achat, aucun paiement. Tous les jetons sont inventés.",
+    "footer.help":
+      "Si le jeu d'argent est un sujet dans ta vie, il existe de l'aide – en Allemagne, le Centre fédéral d'éducation pour la santé au <span class=\"nowrap\">0800 137 27 00</span> (gratuit, anonyme).",
+
+    "theme.light": "Clair",
+    "theme.dark": "Sombre",
+    "theme.toLight": "Passer au thème clair",
+    "theme.toDark": "Passer au thème sombre",
+
+    "rank.jack": "V",
+    "rank.queen": "D",
+    "unit.chips": "jetons",
+
+    "toast.notEnough": "Pas assez de jetons. Mise moins ou recharge.",
+    "toast.win": "Gain : +{amount} jetons",
+    "topup.limit": "La recharge ne marche qu'en dessous de {limit} jetons.",
+    "topup.done": "+{amount} jetons. À ne pas prendre pour de l'argent réel.",
+    "reset.confirm": "Remettre le solde et les stats aux valeurs de départ ?",
+    "reset.done": "Tout est réinitialisé. De l'argent fictif tout neuf.",
+
+    "cheat.empty": "Entre d'abord un code.",
+    "cheat.unknown": "« {code} » n'est pas un code.",
+    "cheat.redeemed": "{label} – validé.",
+    "cheat.credited": "{label} crédité.",
+    "cheat.zeroDone": "Solde à 0. Maintenant ça devient sérieux.",
+    "cheat.zeroToast": "Solde vidé.",
+    "cheat.luckDone": "La chance tourne – pendant 2 minutes.",
+    "cheat.luckToast": "🍀 +75 % de chance pendant 2 minutes.",
+    "cheat.codes.geld": "+1 000 jetons",
+    "cheat.codes.reich": "+10 000 jetons",
+    "cheat.codes.alles": "+100 000 jetons",
+    "cheat.codes.null": "Solde à 0",
+    "cheat.codes.luck": "+75 % de chance pendant 2 minutes",
+    "cheat.codes.dealer": "Jeu secret",
+    "cheat.codes.max": "Jetons infinis",
+    "cheat.maxDone": "L'hôte s'appelle Max. Solde : ∞.",
+    "cheat.maxToast": "∞ jetons – pour toujours.",
+    "poker.push": "{hand} – mise rendue ({bet} jetons).",
+  },
+
+  ru: {
+    "page.title": "How To Gamble – казино на игровые фишки",
+    "page.description":
+      "How To Gamble: слоты и рулетка в браузере на фишки из воздуха. Без реальных денег, без депозитов и выплат.",
+
+    "intro.eyebrow": "Казино на игровые фишки · без реальных денег",
+    "intro.tagline":
+      "Пять игр, банк из воздуха. В итоге казино всегда выигрывает – но играть всё равно можно.",
+    "intro.start": "Взять фишки и играть",
+    "intro.note": "1 000 фишек на старте · без регистрации · без депозита",
+    "lang.label": "Язык",
+
+    "cheat.label": "Чит-код",
+    "cheat.placeholder": "напр. GELD",
+    "cheat.submit": "Применить",
+    "cheat.hint": "Не знаешь код? Попробуй GELD.",
+    "cheat.title": "Чит-коды",
+    "cheat.open": "Показать чит-коды",
+    "cheat.close": "Скрыть чит-коды",
+
+    "brand.home": "Назад на стартовый экран",
+    "wallet.label": "Баланс",
+    "wallet.unit": "фишек",
+
+    "hero.title": "Как <em>проигрывать</em> – и всё равно получать удовольствие.",
+    "hero.lede":
+      "Пять игр, открытые коэффициенты, банк из воздуха. Ставь фишки, которые ничего не стоят, и узнай, на сколько их хватит. В итоге казино всегда выигрывает – в этом и смысл.",
+
+    "tabs.slots": "🎰 Слоты",
+    "tabs.roulette": "🎡 Рулетка",
+    "tabs.blackjack": "🃏 Блэкджек",
+    "tabs.poker": "♠ Покер",
+    "tabs.horses": "🏇 Скачки",
+    "tabs.stats": "📊 Статистика",
+
+    "stake.label": "Ставка",
+
+    "slots.title": "Барабаны удачи",
+    "slots.desc":
+      "Три одинаковых символа платят. Два одинаковых возвращают ставку. Всё остальное исчезает.",
+    "slots.spin": "Крутить",
+    "slots.ready": "Готово. Выбери ставку и крути.",
+    "slots.spinning": "Барабаны крутятся …",
+    "slots.triple": "Три {symbol} – {payout} фишек возвращается! (+{net})",
+    "slots.pairMsg": "Два одинаковых – ставка возвращается ({payout} фишек).",
+    "slots.loss": "Пусто. −{amount} фишек.",
+    "paytable.title": "Выплата за ставку",
+    "slots.pair": "два одинаковых",
+    "slots.pairValue": "1× (ставка возвращается)",
+
+    "roulette.title": "Рулетка",
+    "roulette.desc":
+      "37 секторов, один шарик. Равные шансы платят 2×, одно число – 36×.",
+    "roulette.recent": "Последние числа",
+    "roulette.choose": "Выбери поле для ставки.",
+    "roulette.selectionHtml":
+      "Твоя ставка: <strong>{label}</strong> · {bet} фишек · выплата {mult}×",
+    "roulette.needBet": "Сначала выбери поле.",
+    "roulette.rolling": "Шарик бежит …",
+    "roulette.winHtml":
+      "<strong>{n}</strong> ({color}) – {bet} выигрывает: <strong>+{net}</strong> фишек.",
+    "roulette.lossHtml":
+      "<strong>{n}</strong> ({color}) – {bet} проигрывает: −{amount} фишек.",
+    "roulette.numberAria": "Число {n} {color}",
+
+    "bet.red": "Красное",
+    "bet.black": "Чёрное",
+    "bet.even": "Чёт",
+    "bet.odd": "Нечет",
+    "bet.low": "1 – 18",
+    "bet.high": "19 – 36",
+    "bet.number": "Число {n}",
+
+    "color.red": "красное",
+    "color.black": "чёрное",
+    "color.green": "зелёное",
+
+    "blackjack.title": "Блэкджек",
+    "blackjack.desc":
+      "Набери больше, чем банк, но не больше 21. Блэкджек платит 3:2, при равенстве ставка возвращается.",
+    "blackjack.dealer": "Банк",
+    "blackjack.player": "Ты",
+    "blackjack.hit": "Карту",
+    "blackjack.stand": "Хватит",
+    "blackjack.deal": "Раздать",
+    "blackjack.ready": "Готово. Выбери ставку и раздай.",
+    "blackjack.turn": "Твой ход: взять карту или остановиться?",
+    "blackjack.bust": "Перебор: {points}. −{amount} фишек.",
+    "blackjack.bothBlackjack":
+      "Блэкджек против блэкджека – ничья, {bet} фишек возвращается.",
+    "blackjack.playerBlackjack": "Блэкджек! +{net} фишек.",
+    "blackjack.dealerBlackjack": "У банка блэкджек. −{amount} фишек.",
+    "blackjack.dealerBust": "У банка перебор: {points}. +{bet} фишек.",
+    "blackjack.win": "{player} против {dealer} – победа. +{bet} фишек.",
+    "blackjack.push": "{player} против {dealer} – ничья, ставка возвращается.",
+    "blackjack.loss": "{player} против {dealer} – проигрыш. −{bet} фишек.",
+
+    "poker.title": "Покер",
+    "poker.desc":
+      "Five-card draw по таблице выплат: нажми на карты, которые оставляешь, остальные обменяй. Пара валетов и выше платит.",
+    "poker.draw": "Обмен",
+    "poker.deal": "Раздать",
+    "poker.ready": "Готово. Выбери ставку и раздай.",
+    "poker.holdPrompt": "Нажми на карты, которые оставляешь, – потом обменяй остальные.",
+    "poker.winMsg": "{hand} – {mult}×, +{net} фишек.",
+    "poker.loss": "Ничего. −{bet} фишек.",
+    "poker.held": "ДЕРЖАТЬ",
+    "poker.hold": "держать",
+    "poker.discard": "менять",
+
+    "poker.hand.royal": "Роял-флеш",
+    "poker.hand.straightFlush": "Стрит-флеш",
+    "poker.hand.four": "Каре",
+    "poker.hand.fullHouse": "Фулл-хаус",
+    "poker.hand.flush": "Флеш",
+    "poker.hand.straight": "Стрит",
+    "poker.hand.three": "Тройка",
+    "poker.hand.twoPair": "Две пары",
+    "poker.hand.jacks": "Пара валетов и выше",
+
+    "horses.title": "Скачки",
+    "horses.desc":
+      "Пять лошадей, коэффициенты как у букмекера: возвращается около 90 копеек с рубля. Ставь, запускай заезд, держи кулаки.",
+    "horses.start": "Начать заезд",
+    "horses.pick": "Выбери лошадь.",
+    "horses.needPick": "Сначала выбери лошадь.",
+    "horses.running": "И они пошли …",
+    "horses.winMsg": "{horse} побеждает – +{net} фишек.",
+    "horses.lossMsg": "{horse} побеждает. Это была не твоя ставка: −{bet} фишек.",
+
+    "horse.1": "Сахарок",
+    "horse.2": "Туманный ветер",
+    "horse.3": "Граппа",
+    "horse.4": "Подкова Генрих",
+    "horse.5": "Последний круг",
+
+    "dealer.title": "Комната дилера",
+    "dealer.desc":
+      "Комната за кодом: те же барабаны, но каждый выигрыш считается десятикратно. Игра идёт с балансом сверху.",
+    "dealer.spin": "Крутить",
+    "dealer.ready": "Готово. Десятикратная выплата, те же барабаны.",
+    "dealer.spinning": "Большой барабан крутится …",
+    "dealer.winMsg": "{reels} – {payout} фишек, десятикратно! (+{net})",
+    "dealer.loss": "Пусто. −{amount} фишек.",
+    "dealer.toast": "Комната дилера: +{net} фишек",
+    "dealer.already": "Дилер уже ждёт тебя.",
+    "dealer.unlocked": "Дилер открывает дверь …",
+
+    "stats.title": "Твой итог",
+    "stats.desc": "Все цифры с последнего сброса – хранятся в этом браузере.",
+    "stats.balance": "Баланс",
+    "stats.rounds": "Раунды",
+    "stats.wagered": "Поставлено",
+    "stats.won": "Выиграно",
+    "stats.net": "Итог",
+    "stats.biggest": "Крупнейший выигрыш",
+    "stats.topup": "Пополнить фишки (+200)",
+    "stats.reset": "Сбросить всё",
+
+    "howto.title": "Как это работает",
+    "howto.1.title": "Ставка исчезает первой",
+    "howto.1.body":
+      "Каждый прокрут стоит ставки – сразу и безвозвратно. Только потом случай решает, вернётся ли что-то.",
+    "howto.2.title": "Коэффициенты открыты",
+    "howto.2.body":
+      "Автоматы в среднем возвращают около 83 % ставок, рулетка – около 97,3 %. Остальное забирает казино.",
+    "howto.3.title": "Больше крутить не помогает",
+    "howto.3.body":
+      "Каждый прокрут независим. Нет ни «горячего» автомата, ни числа, которое «должно» выпасть – даже если кажется иначе.",
+    "howto.4.title": "Погоня за проигрышем стоит дороже всего",
+    "howto.4.body":
+      "Кто удваивает ставку после проигрыша, разоряется быстрее, чем при ровных ставках. Это математика, а не невезение.",
+
+    "footer.legal":
+      "<strong>Только игровые фишки.</strong> В этой игре нет режима реальных денег: ни депозитов, ни покупок, ни выплат. Все фишки выдуманы.",
+    "footer.help":
+      "Если азартные игры стали проблемой в реальной жизни, помощь есть – в Германии её оказывает Федеральный центр просвещения по вопросам здоровья: <span class=\"nowrap\">0800 137 27 00</span> (бесплатно, анонимно).",
+
+    "theme.light": "Светлая",
+    "theme.dark": "Тёмная",
+    "theme.toLight": "Переключить на светлую тему",
+    "theme.toDark": "Переключить на тёмную тему",
+
+    "rank.jack": "В",
+    "rank.queen": "Д",
+    "unit.chips": "фишек",
+
+    "toast.notEnough": "Недостаточно фишек. Уменьши ставку или пополни баланс.",
+    "toast.win": "Выигрыш: +{amount} фишек",
+    "topup.limit": "Пополнить можно, только если осталось меньше {limit} фишек.",
+    "topup.done": "+{amount} фишек. Не принимай их за настоящие.",
+    "reset.confirm": "Сбросить баланс и статистику к начальным значениям?",
+    "reset.done": "Всё сброшено. Свежие игровые фишки.",
+
+    "cheat.empty": "Сначала введи код.",
+    "cheat.unknown": "«{code}» – это не код.",
+    "cheat.redeemed": "{label} – применено.",
+    "cheat.credited": "{label} зачислено.",
+    "cheat.zeroDone": "Баланс 0. Теперь всерьёз.",
+    "cheat.zeroToast": "Баланс обнулён.",
+    "cheat.luckDone": "Удача включена – на 2 минуты.",
+    "cheat.luckToast": "🍀 +75 % удачи на 2 минуты.",
+    "cheat.codes.geld": "+1 000 фишек",
+    "cheat.codes.reich": "+10 000 фишек",
+    "cheat.codes.alles": "+100 000 фишек",
+    "cheat.codes.null": "Баланс на 0",
+    "cheat.codes.luck": "+75 % удачи на 2 минуты",
+    "cheat.codes.dealer": "Секретная игра",
+    "cheat.codes.max": "Бесконечные фишки",
+    "cheat.maxDone": "Хоста зовут Макс. Баланс: ∞.",
+    "cheat.maxToast": "∞ фишек – навсегда.",
+    "poker.push": "{hand} – ставка возвращается ({bet} фишек).",
+  },
+};
+
+let currentLang = "de";
+
+try {
+  const saved = localStorage.getItem(LANG_KEY);
+  if (saved && TRANSLATIONS[saved]) currentLang = saved;
+} catch {
+  /* Ohne Speicher startet das Spiel auf Deutsch. */
+}
+
+function getLang() {
+  return currentLang;
+}
+
+function langLocale() {
+  return LANG_LOCALES[currentLang] || LANG_LOCALES.de;
+}
+
+/** Übersetzt einen Schlüssel und setzt {platzhalter} ein. */
+function t(key, vars) {
+  const table = TRANSLATIONS[currentLang] || TRANSLATIONS.de;
+  let text = table[key] ?? TRANSLATIONS.de[key] ?? key;
+
+  if (vars) {
+    for (const [name, value] of Object.entries(vars)) {
+      text = text.replaceAll(`{${name}}`, String(value));
+    }
+  }
+
+  return text;
+}
+
+function applyTranslations(root = document) {
+  root.querySelectorAll("[data-i18n]").forEach((element) => {
+    element.textContent = t(element.dataset.i18n);
+  });
+
+  root.querySelectorAll("[data-i18n-html]").forEach((element) => {
+    element.innerHTML = t(element.dataset.i18nHtml);
+  });
+
+  root.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+    element.placeholder = t(element.dataset.i18nPlaceholder);
+  });
+
+  root.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
+    element.setAttribute("aria-label", t(element.dataset.i18nAriaLabel));
+  });
+
+  root.querySelectorAll("[data-i18n-title]").forEach((element) => {
+    element.title = t(element.dataset.i18nTitle);
+  });
+}
+
+function updateLangButtons() {
+  document.querySelectorAll("[data-lang]").forEach((button) => {
+    const active = button.dataset.lang === currentLang;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
+function setLanguage(lang) {
+  if (!TRANSLATIONS[lang] || lang === currentLang) {
+    if (TRANSLATIONS[lang]) updateLangButtons();
+    return;
+  }
+
+  currentLang = lang;
+
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+  } catch {
+    /* Die Sprachwahl ist optional, das Spiel läuft auch ohne Speicher. */
+  }
+
+  document.documentElement.lang = lang;
+  document.title = t("page.title");
+
+  const description = document.querySelector('meta[name="description"]');
+  if (description) description.setAttribute("content", t("page.description"));
+
+  applyTranslations(document);
+  updateLangButtons();
+
+  if (typeof window.onLanguageChange === "function") window.onLanguageChange();
+}
+
+function initI18n() {
+  document.documentElement.lang = currentLang;
+  document.title = t("page.title");
+
+  const description = document.querySelector('meta[name="description"]');
+  if (description) description.setAttribute("content", t("page.description"));
+
+  applyTranslations(document);
+  updateLangButtons();
+
+  document.querySelectorAll("[data-lang]").forEach((button) => {
+    button.addEventListener("click", () => setLanguage(button.dataset.lang));
+  });
+}
+
+initI18n();

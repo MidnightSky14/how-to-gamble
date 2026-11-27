@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How To Gamble – Spielgeld-Casino</title>
   <meta name="description" content="How To Gamble: Slots und Roulette im Browser, gespielt mit Chips aus Luft. Kein Echtgeld, keine Einzahlung, keine Auszahlung." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%99%A0%EF%B8%8F%3C/text%3E%3C/svg%3E" />
   <script>
     // Gespeichertes Design vor dem ersten Zeichnen anwenden, damit nichts aufblitzt.
     try {
@@ -18,58 +19,133 @@
 <body class="no-scroll">
   <div class="intro" id="intro">
     <div class="intro-inner">
-      <p class="eyebrow">Spielgeld-Casino · kein Echtgeld</p>
+      <p class="eyebrow" data-i18n="intro.eyebrow">Spielgeld-Casino · kein Echtgeld</p>
       <h1 class="intro-title">How <span>To</span> Gamble</h1>
-      <p class="intro-tagline">
-        Zwei Spiele, ein Guthaben aus Luft. Die Bank gewinnt am Ende immer – du darfst trotzdem mitspielen.
+      <p class="intro-tagline" data-i18n="intro.tagline">
+        Fünf Spiele, ein Guthaben aus Luft. Die Bank gewinnt am Ende immer – du darfst trotzdem mitspielen.
       </p>
       <div class="intro-suits" aria-hidden="true">
         <span>♠</span><span class="red">♥</span><span>♣</span><span class="red">♦</span>
       </div>
-      <button class="btn btn-primary btn-lg" id="intro-start" type="button">Chips nehmen &amp; spielen</button>
-      <p class="intro-note">1.000 Start-Chips · keine Anmeldung · keine Einzahlung</p>
+      <button class="btn btn-primary btn-lg" id="intro-start" type="button" data-i18n="intro.start">Chips nehmen &amp; spielen</button>
+
+      <div class="intro-foot">
+        <p class="intro-note" data-i18n="intro.note">1.000 Start-Chips · keine Anmeldung · keine Einzahlung</p>
+
+        <div class="lang-switch" role="group" aria-labelledby="lang-label">
+          <span class="lang-label" id="lang-label" data-i18n="lang.label">Sprache</span>
+          <div class="lang-options">
+            <button class="lang-btn" type="button" data-lang="de" lang="de" aria-pressed="true">Deutsch</button>
+            <button class="lang-btn" type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+            <button class="lang-btn" type="button" data-lang="fr" lang="fr" aria-pressed="false">Français</button>
+            <button class="lang-btn" type="button" data-lang="ru" lang="ru" aria-pressed="false">Русский</button>
+          </div>
+        </div>
+      </div>
+
+      <form class="cheat" id="cheat-form" autocomplete="off">
+        <label class="cheat-label" for="cheat-input" data-i18n="cheat.label">Cheat-Code</label>
+        <div class="cheat-row">
+          <input
+            id="cheat-input"
+            name="code"
+            type="text"
+            placeholder="z. B. GELD"
+            data-i18n-placeholder="cheat.placeholder"
+            maxlength="24"
+            spellcheck="false"
+            autocapitalize="off"
+          />
+          <button class="btn btn-ghost" type="submit" data-i18n="cheat.submit">Einlösen</button>
+        </div>
+        <p class="cheat-hint" id="cheat-hint" data-i18n="cheat.hint">Unbekannter Code? Probier GELD.</p>
+      </form>
     </div>
   </div>
 
   <div class="glow glow-a" aria-hidden="true"></div>
   <div class="glow glow-b" aria-hidden="true"></div>
 
+  <div class="cheat-drawer" id="cheat-drawer">
+    <div class="cheat-drawer-panel" id="cheat-drawer-panel" aria-hidden="true">
+      <p class="cheat-sheet-title" data-i18n="cheat.title">Cheat-Codes</p>
+      <form class="cheat cheat--drawer" id="cheat-drawer-form" autocomplete="off">
+        <div class="cheat-row">
+          <input
+            id="cheat-drawer-input"
+            name="code"
+            type="text"
+            placeholder="z. B. GELD"
+            data-i18n-placeholder="cheat.placeholder"
+            maxlength="24"
+            spellcheck="false"
+            autocapitalize="off"
+          />
+          <button class="btn btn-ghost" type="submit" data-i18n="cheat.submit">Einlösen</button>
+        </div>
+        <p class="cheat-hint" id="cheat-drawer-hint" data-i18n="cheat.hint">Unbekannter Code? Probier GELD.</p>
+      </form>
+      <ul class="cheat-list" id="cheat-drawer-list"></ul>
+    </div>
+    <button
+      class="cheat-drawer-handle"
+      id="cheat-drawer-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="cheat-drawer-panel"
+      aria-label="Cheat-Codes einblenden"
+      data-i18n-aria-label="cheat.open"
+    >
+      <span class="cheat-drawer-arrow" aria-hidden="true">⌄</span>
+    </button>
+  </div>
+
   <header class="topbar">
-    <a class="brand" href="#top" id="brand-home" title="Zurück zum Startbildschirm">
+    <a class="brand" href="#top" id="brand-home" title="Zurück zum Startbildschirm" data-i18n-title="brand.home">
       <span class="brand-mark" aria-hidden="true">♠</span>
       <span class="brand-text">How To Gamble</span>
     </a>
-    <div class="wallet">
-      <span class="wallet-label">Guthaben</span>
-      <strong class="wallet-value" id="balance">1.000</strong>
-      <span class="wallet-unit">Chips</span>
+    <div class="topbar-right">
+      <div class="luck-badge" id="luck-badge" hidden>
+        <span aria-hidden="true">🍀</span>
+        <span id="luck-time">2:00</span>
+      </div>
+      <div class="wallet">
+        <span class="wallet-label" data-i18n="wallet.label">Guthaben</span>
+        <strong class="wallet-value" id="balance">1.000</strong>
+        <span class="wallet-unit" data-i18n="wallet.unit">Chips</span>
+      </div>
     </div>
   </header>
 
   <main id="top">
     <section class="hero">
-      <p class="eyebrow">Spielgeld-Casino · kein Echtgeld</p>
-      <h2>Wie man <em>verliert</em> – und trotzdem Spaß hat.</h2>
-      <p class="lede">
-        Zwei Spiele, offene Quoten, ein Guthaben aus Luft. Setz Chips, die nichts wert sind,
+      <p class="eyebrow" data-i18n="intro.eyebrow">Spielgeld-Casino · kein Echtgeld</p>
+      <h2 data-i18n-html="hero.title">Wie man <em>verliert</em> – und trotzdem Spaß hat.</h2>
+      <p class="lede" data-i18n="hero.lede">
+        Fünf Spiele, offene Quoten, ein Guthaben aus Luft. Setz Chips, die nichts wert sind,
         und finde heraus, wie lange sie halten. Die Bank gewinnt am Ende immer – das ist der Punkt.
       </p>
     </section>
 
     <div class="tabs" role="tablist" aria-label="Spiele">
-      <button class="tab is-active" data-panel="slots" role="tab" aria-selected="true">🎰 Slots</button>
-      <button class="tab" data-panel="roulette" role="tab" aria-selected="false">🎡 Roulette</button>
-      <button class="tab" data-panel="stats" role="tab" aria-selected="false">📊 Statistik</button>
+      <button class="tab is-active" data-panel="slots" role="tab" aria-selected="true" data-i18n="tabs.slots">🎰 Slots</button>
+      <button class="tab" data-panel="roulette" role="tab" aria-selected="false" data-i18n="tabs.roulette">🎡 Roulette</button>
+      <button class="tab" data-panel="blackjack" role="tab" aria-selected="false" data-i18n="tabs.blackjack">🃏 Blackjack</button>
+      <button class="tab" data-panel="poker" role="tab" aria-selected="false" data-i18n="tabs.poker">♠ Poker</button>
+      <button class="tab" data-panel="horses" role="tab" aria-selected="false" data-i18n="tabs.horses">🏇 Pferderennen</button>
+      <button class="tab" data-panel="stats" role="tab" aria-selected="false" data-i18n="tabs.stats">📊 Statistik</button>
     </div>
 
     <section class="panel is-active" id="panel-slots">
       <div class="panel-head">
-        <h2>Glückswalze</h2>
-        <p>Drei gleiche Symbole zahlen aus. Zwei gleiche geben deinen Einsatz zurück. Alles andere ist weg.</p>
+        <h2 data-i18n="slots.title">Glückswalze</h2>
+        <p data-i18n="slots.desc">Drei gleiche Symbole zahlen aus. Zwei gleiche geben deinen Einsatz zurück. Alles andere ist weg.</p>
       </div>
 
+      <div class="slot-stage">
       <div class="machine">
-        <div class="reels" id="reels" aria-live="polite">
+        <div class="reels" id="reels">
           <div class="reel">🍒</div>
           <div class="reel">⭐</div>
           <div class="reel">7</div>
@@ -77,37 +153,43 @@
 
         <div class="machine-bar">
           <div class="stake">
-            <span class="stake-label">Einsatz</span>
+            <span class="stake-label" data-i18n="stake.label">Einsatz</span>
             <div class="chips" id="slot-bets"></div>
           </div>
-          <button class="btn btn-primary" id="slot-spin">Drehen</button>
+          <button class="btn btn-primary" id="slot-spin" data-i18n="slots.spin">Drehen</button>
         </div>
 
-        <p class="result" id="slot-result">Bereit. Einsatz wählen, dann drehen.</p>
+        <p class="result" id="slot-result" aria-live="polite" data-i18n="slots.ready">Bereit. Einsatz wählen, dann drehen.</p>
+      </div>
+
+      <div class="lever" id="slot-lever" aria-hidden="true">
+        <span class="lever-arm"><span class="lever-knob"></span></span>
+        <span class="lever-mount"></span>
+      </div>
       </div>
 
       <div class="paytable">
-        <h3>Auszahlung pro Einsatz</h3>
+        <h3 data-i18n="paytable.title">Auszahlung pro Einsatz</h3>
         <ul id="slot-paytable"></ul>
       </div>
     </section>
 
     <section class="panel" id="panel-roulette">
       <div class="panel-head">
-        <h2>Roulette</h2>
-        <p>37 Fächer, eine Kugel. Einfache Chancen zahlen 2×, eine einzelne Zahl 36×.</p>
+        <h2 data-i18n="roulette.title">Roulette</h2>
+        <p data-i18n="roulette.desc">37 Fächer, eine Kugel. Einfache Chancen zahlen 2×, eine einzelne Zahl 36×.</p>
       </div>
 
       <div class="roulette">
         <div class="wheel-side">
           <div class="ball" id="roulette-result">–</div>
-          <p class="recent-label">Letzte Zahlen</p>
+          <p class="recent-label" data-i18n="roulette.recent">Letzte Zahlen</p>
           <div class="recent" id="roulette-recent"></div>
         </div>
 
         <div class="table-side">
           <div class="stake">
-            <span class="stake-label">Einsatz</span>
+            <span class="stake-label" data-i18n="stake.label">Einsatz</span>
             <div class="chips" id="roulette-bets"></div>
           </div>
 
@@ -115,53 +197,167 @@
           <div class="number-grid" id="number-grid"></div>
 
           <div class="table-footer">
-            <p class="bet-summary" id="bet-summary">Wähle ein Feld für deine Wette.</p>
-            <button class="btn btn-primary" id="roulette-spin">Drehen</button>
+            <p class="bet-summary" id="bet-summary" data-i18n="roulette.choose">Wähle ein Feld für deine Wette.</p>
+            <button class="btn btn-primary" id="roulette-spin" data-i18n="slots.spin">Drehen</button>
           </div>
         </div>
       </div>
     </section>
 
+    <section class="panel" id="panel-blackjack">
+      <div class="panel-head">
+        <h2 data-i18n="blackjack.title">Blackjack</h2>
+        <p data-i18n="blackjack.desc">Näher an 21 als die Bank, ohne darüber zu gehen. Ein Blackjack zahlt 3:2, bei Gleichstand geht der Einsatz zurück.</p>
+      </div>
+
+      <div class="table-card">
+        <div class="hand">
+          <div class="hand-head"><span data-i18n="blackjack.dealer">Bank</span><em id="bj-dealer-value">–</em></div>
+          <div class="cards" id="bj-dealer"></div>
+        </div>
+
+        <div class="hand">
+          <div class="hand-head"><span data-i18n="blackjack.player">Du</span><em id="bj-player-value">–</em></div>
+          <div class="cards" id="bj-player"></div>
+        </div>
+
+        <div class="machine-bar">
+          <div class="stake">
+            <span class="stake-label" data-i18n="stake.label">Einsatz</span>
+            <div class="chips" id="bj-bets"></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-ghost" id="bj-hit" type="button" disabled data-i18n="blackjack.hit">Karte</button>
+            <button class="btn btn-ghost" id="bj-stand" type="button" disabled data-i18n="blackjack.stand">Halten</button>
+            <button class="btn btn-primary" id="bj-deal" type="button" data-i18n="blackjack.deal">Geben</button>
+          </div>
+        </div>
+
+        <p class="result" id="bj-result" data-i18n="blackjack.ready">Bereit. Einsatz wählen und geben lassen.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-poker">
+      <div class="panel-head">
+        <h2 data-i18n="poker.title">Poker</h2>
+        <p data-i18n="poker.desc">Five-Card-Draw gegen die Auszahlungstabelle: Karten anklicken, die bleiben sollen, den Rest tauschen. Ab einem Paar Buben gibt es Geld.</p>
+      </div>
+
+      <div class="table-card">
+        <div class="cards cards-hand" id="poker-cards"></div>
+
+        <div class="machine-bar">
+          <div class="stake">
+            <span class="stake-label" data-i18n="stake.label">Einsatz</span>
+            <div class="chips" id="poker-bets"></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-ghost" id="poker-draw" type="button" disabled data-i18n="poker.draw">Tauschen</button>
+            <button class="btn btn-primary" id="poker-deal" type="button" data-i18n="poker.deal">Geben</button>
+          </div>
+        </div>
+
+        <p class="result" id="poker-result" data-i18n="poker.ready">Bereit. Einsatz wählen und geben lassen.</p>
+
+        <div class="paytable">
+          <h3 data-i18n="paytable.title">Auszahlung pro Einsatz</h3>
+          <ul id="poker-paytable"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-horses">
+      <div class="panel-head">
+        <h2 data-i18n="horses.title">Pferderennen</h2>
+        <p data-i18n="horses.desc">Fünf Pferde, Quoten wie beim Buchmacher: rund 90 Cent von jedem Euro kommen zurück. Wette setzen, Rennen starten, zittern.</p>
+      </div>
+
+      <div class="table-card">
+        <div class="horses" id="horse-list"></div>
+        <div class="track" id="horse-track"></div>
+
+        <div class="machine-bar">
+          <div class="stake">
+            <span class="stake-label" data-i18n="stake.label">Einsatz</span>
+            <div class="chips" id="horse-bets"></div>
+          </div>
+          <button class="btn btn-primary" id="horse-start" type="button" data-i18n="horses.start">Rennen starten</button>
+        </div>
+
+        <p class="result" id="horse-result" data-i18n="horses.pick">Wähle ein Pferd.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-dealer">
+      <div class="panel-head">
+        <h2 data-i18n="dealer.title">Dealer’s Room</h2>
+        <p data-i18n="dealer.desc">Der Raum hinter dem Code: dieselben Walzen, aber jeder Gewinn zählt zehnfach. Gespielt wird mit dem Guthaben von oben.</p>
+      </div>
+
+      <div class="dealer-machine">
+        <div class="dealer-reels" id="dealer-reels">
+          <div class="dealer-reel">🍒</div>
+          <div class="dealer-reel">💎</div>
+          <div class="dealer-reel">7</div>
+        </div>
+
+        <div class="machine-bar">
+          <div class="stake">
+            <span class="stake-label" data-i18n="stake.label">Einsatz</span>
+            <div class="chips" id="dealer-bets"></div>
+          </div>
+          <button class="btn btn-primary" id="dealer-spin" type="button" data-i18n="dealer.spin">Drehen</button>
+        </div>
+
+        <p class="result" id="dealer-result" aria-live="polite" data-i18n="dealer.ready">Bereit. Zehnfache Auszahlung, gleiche Walzen.</p>
+      </div>
+
+      <div class="paytable">
+        <h3 data-i18n="paytable.title">Auszahlung pro Einsatz</h3>
+        <ul id="dealer-paytable"></ul>
+      </div>
+    </section>
+
     <section class="panel" id="panel-stats">
       <div class="panel-head">
-        <h2>Deine Bilanz</h2>
-        <p>Alle Zahlen seit dem letzten Zurücksetzen – gespeichert in diesem Browser.</p>
+        <h2 data-i18n="stats.title">Deine Bilanz</h2>
+        <p data-i18n="stats.desc">Alle Zahlen seit dem letzten Zurücksetzen – gespeichert in diesem Browser.</p>
       </div>
 
       <div class="stats" id="stats-grid"></div>
 
       <div class="panel-actions">
-        <button class="btn btn-ghost" id="topup">Chips nachfüllen (+200)</button>
-        <button class="btn btn-ghost btn-danger" id="reset">Alles zurücksetzen</button>
+        <button class="btn btn-ghost" id="topup" data-i18n="stats.topup">Chips nachfüllen (+200)</button>
+        <button class="btn btn-ghost btn-danger" id="reset" data-i18n="stats.reset">Alles zurücksetzen</button>
       </div>
     </section>
 
     <section class="howto">
-      <h2>Wie es funktioniert</h2>
+      <h2 data-i18n="howto.title">Wie es funktioniert</h2>
       <div class="howto-grid">
         <article>
-          <h3>Der Einsatz verschwindet zuerst</h3>
-          <p>Jeder Dreh kostet deinen Einsatz – sofort, unwiderruflich. Erst danach entscheidet der Zufall, ob etwas zurückkommt.</p>
+          <h3 data-i18n="howto.1.title">Der Einsatz verschwindet zuerst</h3>
+          <p data-i18n="howto.1.body">Jeder Dreh kostet deinen Einsatz – sofort, unwiderruflich. Erst danach entscheidet der Zufall, ob etwas zurückkommt.</p>
         </article>
         <article>
-          <h3>Die Quoten sind offen</h3>
-          <p>Die Slots zahlen im Schnitt rund 83 % der Einsätze aus, Roulette rund 97,3 %. Der Rest bleibt bei der Bank.</p>
+          <h3 data-i18n="howto.2.title">Die Quoten sind offen</h3>
+          <p data-i18n="howto.2.body">Die Slots zahlen im Schnitt rund 83 % der Einsätze aus, Roulette rund 97,3 %. Der Rest bleibt bei der Bank.</p>
         </article>
         <article>
-          <h3>Mehr Drehen hilft nicht</h3>
-          <p>Jeder Dreh ist unabhängig. Es gibt keinen heißen Automaten und keine Zahl, die „fällig“ ist – auch wenn es sich so anfühlt.</p>
+          <h3 data-i18n="howto.3.title">Mehr Drehen hilft nicht</h3>
+          <p data-i18n="howto.3.body">Jeder Dreh ist unabhängig. Es gibt keinen heißen Automaten und keine Zahl, die „fällig“ ist – auch wenn es sich so anfühlt.</p>
         </article>
         <article>
-          <h3>Verluste jagen kostet am meisten</h3>
-          <p>Wer nach einem Verlust den Einsatz verdoppelt, ist schneller pleite als mit konstanten Einsätzen. Das ist Mathematik, kein Pech.</p>
+          <h3 data-i18n="howto.4.title">Verluste jagen kostet am meisten</h3>
+          <p data-i18n="howto.4.body">Wer nach einem Verlust den Einsatz verdoppelt, ist schneller pleite als mit konstanten Einsätzen. Das ist Mathematik, kein Pech.</p>
         </article>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <p><strong>Nur Spielgeld.</strong> Dieses Spiel hat keinen Echtgeld-Modus: keine Einzahlungen, keine Käufe, keine Auszahlungen. Alle Chips sind erfunden.</p>
-    <p class="muted">Wenn Glücksspiel im echten Leben ein Thema ist, hilft die Bundeszentrale für gesundheitliche Aufklärung unter <span class="nowrap">0800 137 27 00</span> (kostenlos, anonym).</p>
+    <p data-i18n-html="footer.legal"><strong>Nur Spielgeld.</strong> Dieses Spiel hat keinen Echtgeld-Modus: keine Einzahlungen, keine Käufe, keine Auszahlungen. Alle Chips sind erfunden.</p>
+    <p class="muted" data-i18n-html="footer.help">Wenn Glücksspiel im echten Leben ein Thema ist, hilft die Bundeszentrale für gesundheitliche Aufklärung unter <span class="nowrap">0800 137 27 00</span> (kostenlos, anonym).</p>
   </footer>
 
   <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Zu hellem Design wechseln">
@@ -171,6 +367,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="i18n.js" defer></script>
   <script src="game.js" defer></script>
 </body>
 </html>

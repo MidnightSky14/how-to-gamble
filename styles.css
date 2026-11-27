@@ -34,6 +34,7 @@
   --loss-text: #e08d88;
   --toast-bg: rgba(14, 20, 17, 0.96);
   --toast-text: #ece7dc;
+  --input-bg: rgba(0, 0, 0, 0.3);
 }
 
 /* Helles Design: gleiche Bausteine, Papier statt Filz. */
@@ -59,13 +60,15 @@
   --bet-green: rgba(47, 158, 104, 0.16);
   --bet-black: rgba(28, 33, 29, 0.08);
   --loss-text: #a8332d;
+  --input-bg: rgba(255, 255, 255, 0.78);
 }
 
 :root[data-theme="light"] .eyebrow { color: var(--accent); }
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+/* Scrollen wird in game.js über gentleScrollTo() gedämpft, nicht per CSS. */
+html { scroll-behavior: auto; }
 
 body {
   margin: 0;
@@ -615,8 +618,11 @@ body.no-scroll { overflow: hidden; }
   position: fixed;
   inset: 0;
   z-index: 60;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 28px 20px;
   text-align: center;
   background:
@@ -628,13 +634,18 @@ body.no-scroll { overflow: hidden; }
 }
 
 .intro.is-hidden { opacity: 0; visibility: hidden; }
+/* display:flex oben würde das hidden-Attribut sonst aushebeln. */
+.intro[hidden] { display: none; }
 
 .intro-inner {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
+  width: 100%;
   max-width: 640px;
+  /* auto statt center: bei knapper Höhe oben beginnen statt abschneiden */
+  margin: auto;
 }
 
 .intro-title {
@@ -676,6 +687,58 @@ body.no-scroll { overflow: hidden; }
   color: var(--muted);
 }
 
+/* ---------- Sprachwahl ---------- */
+
+.intro-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.lang-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+}
+
+.lang-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.lang-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lang-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--input-bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 0.16s, color 0.16s, background 0.16s;
+}
+
+.lang-btn:hover { border-color: var(--gold); color: var(--text); }
+.lang-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.lang-btn.is-active {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(233, 196, 106, 0.12);
+}
+
 .btn-lg { padding: 15px 34px; font-size: 1.02rem; margin-top: 10px; }
 
 /* ---------- Hell-/Dunkel-Schalter ---------- */
@@ -703,3 +766,617 @@ body.no-scroll { overflow: hidden; }
 .theme-toggle:hover { border-color: var(--gold); transform: translateY(-1px); }
 .theme-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .theme-icon { font-size: 0.95rem; line-height: 1; }
+
+/* ---------- Cheat-Code-Leiste ---------- */
+
+.cheat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(360px, 100%);
+  margin-top: 8px;
+}
+
+.cheat-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  text-align: center;
+}
+
+.cheat-row { display: flex; gap: 8px; }
+
+.cheat input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: border-color 0.16s, box-shadow 0.16s;
+}
+
+.cheat input::placeholder {
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.cheat input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(233, 196, 106, 0.18);
+}
+
+.cheat .btn { padding: 10px 18px; font-size: 0.86rem; }
+
+.cheat-hint {
+  min-height: 1.3em;
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.cheat-hint.ok { color: var(--green); }
+.cheat-hint.err { color: var(--loss-text); }
+
+/* ---------- Kartenspiele ---------- */
+
+.table-card {
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+}
+
+.hand { margin-bottom: 14px; }
+
+.hand-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.hand-head em {
+  font-style: normal;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 104px;
+}
+
+.play-card {
+  position: relative;
+  width: 70px;
+  height: 100px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #fbf7ee;
+  color: #1c211d;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 12px 24px -16px rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 0.16s, box-shadow 0.16s;
+}
+
+.play-card.red { color: #b0302b; }
+.play-card .card-rank { font-size: 1.05rem; }
+.play-card .card-suit { align-self: flex-end; font-size: 1.5rem; }
+
+.play-card.back {
+  background: repeating-linear-gradient(45deg, #14432f 0 6px, #0e3323 6px 12px);
+  border-color: rgba(233, 196, 106, 0.35);
+}
+
+.play-card.clickable { cursor: pointer; }
+.play-card.clickable:hover { transform: translateY(-4px); }
+.play-card.held {
+  transform: translateY(-10px);
+  box-shadow: 0 0 0 2px var(--gold), 0 16px 26px -16px rgba(0, 0, 0, 0.9);
+}
+
+.hold-badge {
+  position: absolute;
+  left: 50%;
+  bottom: -20px;
+  transform: translateX(-50%);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.cards-hand { min-height: 134px; align-items: flex-start; margin-bottom: 6px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Pferderennen ---------- */
+
+.horses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.horse {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bet-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.horse:hover:not(:disabled) { border-color: var(--line-strong); }
+.horse.is-active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold) inset;
+  background: rgba(233, 196, 106, 0.12);
+}
+.horse:disabled { cursor: not-allowed; opacity: 0.7; }
+.horse .odds { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.track {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--reel-a), var(--reel-b));
+  border: 1px solid rgba(233, 196, 106, 0.16);
+}
+
+.lane {
+  position: relative;
+  height: 34px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.lane::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 5px;
+  bottom: 5px;
+  width: 2px;
+  background: var(--gold);
+  opacity: 0.5;
+}
+
+.lane-name {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.68rem;
+  color: var(--reel-text);
+  opacity: 0.55;
+  white-space: nowrap;
+}
+
+.runner {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.35rem;
+  line-height: 1;
+  transition: left 0.08s linear;
+}
+
+/* ---------- Querformat und flache Bildschirme ---------- */
+
+@media (max-height: 560px) {
+  .intro { padding: 16px 20px; }
+  .intro-inner { gap: 8px; }
+  .intro-title { font-size: clamp(1.7rem, 8.5vh, 2.8rem); line-height: 1; }
+  .intro-tagline { font-size: 0.88rem; max-width: 62ch; }
+  .intro-suits { display: none; }
+  .intro-note { font-size: 0.74rem; }
+  .lang-btn { padding: 4px 10px; font-size: 0.74rem; }
+  .btn-lg { padding: 11px 26px; font-size: 0.95rem; margin-top: 4px; }
+  .cheat { margin-top: 2px; width: min(340px, 100%); }
+  .cheat input { padding: 8px 14px; }
+  .cheat .btn { padding: 8px 16px; }
+  .cheat-label { display: none; }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .intro-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas:
+      "head cheat"
+      "title cheat"
+      "tag cheat"
+      "btn note";
+    align-items: center;
+    column-gap: 30px;
+    row-gap: 6px;
+    max-width: 900px;
+    text-align: left;
+  }
+
+  .intro-inner > .eyebrow { grid-area: head; }
+  .intro-inner > .intro-title { grid-area: title; }
+  .intro-inner > .intro-tagline { grid-area: tag; margin-bottom: 0; }
+  .intro-inner > .btn-lg { grid-area: btn; justify-self: start; }
+  .intro-inner > .cheat { grid-area: cheat; align-self: center; margin-top: 0; }
+  .intro-inner > .intro-foot { grid-area: note; margin: 0; align-items: flex-start; gap: 6px; }
+
+  .intro-note { text-align: left; }
+  .lang-switch { justify-content: flex-start; }
+  .cheat-label { display: block; text-align: left; }
+  .cheat-hint { text-align: left; }
+  .intro-title { font-size: clamp(1.9rem, 9vh, 3rem); }
+  .intro-tagline { font-size: 0.86rem; }
+}
+
+/* Schmale Hochformat-Geräte */
+@media (max-width: 400px) {
+  .intro-inner { gap: 10px; }
+  .intro-title { font-size: clamp(1.9rem, 9vw, 2.6rem); }
+  .intro-tagline { font-size: 0.88rem; }
+}
+
+@media (orientation: landscape) and (max-height: 400px) {
+  .intro-title { font-size: clamp(1.7rem, 8vh, 2.4rem); }
+  .intro-tagline { font-size: 0.8rem; margin-bottom: 0; }
+  .btn-lg { padding: 9px 22px; }
+  .cheat-hint { font-size: 0.72rem; }
+}
+
+/* ---------- Slot-Hebel ---------- */
+
+.slot-stage {
+  --lever-width: 110px;
+  --lever-arm: 106px;
+  --lever-angle: 46deg;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.slot-stage > .machine { flex: 1 1 auto; min-width: 0; }
+
+.lever {
+  position: relative;
+  flex: 0 0 var(--lever-width);
+  width: var(--lever-width);
+}
+
+.lever-mount {
+  position: absolute;
+  left: 10px;
+  bottom: 30px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #cfcfcf, #3d3d3d 72%);
+  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.9);
+}
+
+.lever-arm {
+  position: absolute;
+  left: 12px;
+  bottom: 40px;
+  width: 10px;
+  height: var(--lever-arm);
+  border-radius: 5px;
+  background: linear-gradient(90deg, #5f5f5f, #e6e6e6 45%, #6d6d6d);
+  transform-origin: 50% 100%;
+  transform: rotate(-4deg);
+  transition: transform 0.3s ease-out;
+}
+
+.lever-knob {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ff8a7a, #a52b22 68%);
+  box-shadow: inset 0 -3px 8px rgba(0, 0, 0, 0.35), 0 10px 18px -12px rgba(0, 0, 0, 0.9);
+}
+
+.lever.is-pulled .lever-arm {
+  animation: lever-pull 0.9s cubic-bezier(0.34, 0.02, 0.2, 1);
+}
+
+@keyframes lever-pull {
+  0% { transform: rotate(-4deg); }
+  16% { transform: rotate(-11deg); }
+  42% { transform: rotate(var(--lever-angle)); }
+  56% { transform: rotate(calc(var(--lever-angle) - 4deg)); }
+  78% { transform: rotate(-8deg); }
+  100% { transform: rotate(-4deg); }
+}
+
+@media (max-width: 560px) {
+  .slot-stage {
+    --lever-width: 80px;
+    --lever-arm: 78px;
+    --lever-angle: 38deg;
+    gap: 6px;
+  }
+
+  .lever-knob {
+    top: -16px;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+  }
+}
+
+/* Auf sehr schmalen Geräten bleibt der Walze die volle Breite. */
+@media (max-width: 460px) {
+  .lever { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lever.is-pulled .lever-arm { animation: none; }
+}
+
+/* ---------- Codeliste (Panel und Startseite) ---------- */
+
+.cheat-sheet-title {
+  margin: 0 0 10px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.cheat-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cheat-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card-bg);
+}
+
+.cheat-list code {
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.cheat-list span { color: var(--muted); font-size: 0.86rem; text-align: right; }
+
+
+
+/* ---------- Cheat-Leiste oben (Spielseite) ---------- */
+
+.topbar { padding-top: 38px; }
+
+.cheat-drawer {
+  --drawer-tab: 26px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  transform: translateY(calc(-100% + var(--drawer-tab)));
+  transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+.cheat-drawer.is-open { transform: translateY(0); }
+
+body.intro-open .cheat-drawer { display: none; }
+
+.cheat-drawer-panel {
+  pointer-events: auto;
+  width: 100%;
+  max-height: min(72vh, 430px);
+  overflow-y: auto;
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--panel);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 26px 60px -30px rgba(0, 0, 0, 0.9);
+}
+
+.cheat-drawer-handle {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--drawer-tab);
+  min-width: 58px;
+  margin-right: clamp(16px, 4vw, 48px);
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(10px);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: grab;
+  touch-action: none;
+  transition: color 0.16s, border-color 0.16s;
+}
+
+.cheat-drawer-handle:hover { color: var(--text); border-color: var(--gold); }
+.cheat-drawer-handle:active { cursor: grabbing; }
+.cheat-drawer-handle:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.cheat-drawer.is-open .cheat-drawer-handle { color: var(--accent); }
+.cheat-drawer-arrow {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(233, 196, 106, 0.55);
+  transition: transform 0.3s ease;
+}
+
+.cheat-drawer.is-open .cheat-drawer-arrow { transform: rotate(180deg); }
+
+@keyframes cheat-arrow-pulse {
+  0%, 100% { text-shadow: 0 0 8px rgba(233, 196, 106, 0.35); }
+  50% { text-shadow: 0 0 20px rgba(233, 196, 106, 0.9); }
+}
+
+.cheat-drawer:not(.is-open) .cheat-drawer-arrow {
+  animation: cheat-arrow-pulse 3.4s ease-in-out infinite;
+}
+
+.cheat--drawer { width: 100%; margin: 0 0 14px; }
+
+@media (max-width: 560px) {
+  .cheat-drawer { --drawer-tab: 30px; }
+}
+
+/* Auf sehr schmalen Geräten muss die Kopfzeile Platz lassen. */
+@media (max-width: 420px) {
+  .topbar { gap: 10px; padding-left: 14px; padding-right: 14px; }
+  .brand-text { font-size: 0.94rem; }
+  .brand-mark { width: 30px; height: 30px; font-size: 16px; }
+  .wallet { padding: 6px 12px; gap: 6px; }
+  .wallet-label { display: none; }
+  .wallet-value { font-size: 1.1rem; }
+  .wallet-unit { font-size: 0.72rem; }
+}
+
+.cheat-drawer-panel .cheat-hint { text-align: left; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cheat-drawer { transition: none; }
+  .cheat-drawer:not(.is-open) .cheat-drawer-arrow { animation: none; }
+}
+
+/* ---------- Glücks-Badge in der Kopfzeile ---------- */
+
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.luck-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(47, 158, 104, 0.55);
+  background: rgba(47, 158, 104, 0.16);
+  color: var(--green);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.luck-badge[hidden] { display: none; }
+
+/* ---------- Dealer’s Room: die große Walze ---------- */
+
+
+
+
+
+
+
+.dealer-machine {
+  margin-top: 26px;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line-strong);
+  border-radius: 26px;
+  background: var(--panel);
+  box-shadow: 0 40px 90px -50px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.dealer-reels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(10px, 2vw, 20px);
+  padding: clamp(16px, 3vw, 30px);
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--reel-a), var(--reel-b));
+  border: 1px solid rgba(233, 196, 106, 0.22);
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.75);
+}
+
+.dealer-reel {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 0.78;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.4));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: clamp(3rem, 12vw, 7rem);
+  line-height: 1;
+  color: var(--reel-text);
+  user-select: none;
+}
+
+.dealer-reel.settle { animation: settle 0.26s ease; }
+
+
+
+
+
+@media (max-width: 560px) {
+  .dealer-machine { padding: 14px; }
+  .dealer-reels { gap: 8px; padding: 10px; }
+  .dealer-reel { aspect-ratio: 1 / 1.15; }
+}
+
+@media (max-width: 420px) {
+  .topbar-right { gap: 7px; }
+  .luck-badge { padding: 5px 8px; font-size: 0.72rem; gap: 3px; }
+}
+
+
+
+

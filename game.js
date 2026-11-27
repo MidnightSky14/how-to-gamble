@@ -15,30 +15,65 @@ const TOPUP_AMOUNT = 200;
 const TOPUP_LIMIT = 10; // Nachfüllen erst, wenn weniger als das übrig ist
 
 const SLOT_SYMBOLS = ["7", "💎", "⭐", "🔔", "🍋", "🍒"];
-const SLOT_TRIPLE = { "7": 50, "💎": 20, "⭐": 10, "🔔": 5, "🍋": 3, "🍒": 2 };
+const SLOT_TRIPLE = { "7": 25, "💎": 20, "⭐": 10, "🔔": 5, "🍋": 3, "🍒": 2 };
 const SLOT_PAIR = 1; // Einsatz zurück
+
+// Jackpot: dreimal die 7. Natürlich passiert das in 1 von 216 Drehen.
+// Ein zusätzlicher Jackpot-Wurf (1 : 215) verdoppelt die Chance auf 1 : 108.
+// Die Auszahlung ist dafür von 50× auf 25× halbiert – die Auszahlungsquote
+// der Walze bleibt so bei 5/6, also 83,3 %.
+const SLOT_COMBOS = SLOT_SYMBOLS.length ** 3;
+const JACKPOT_UPGRADE_CHANCE = 1 / (SLOT_COMBOS - 1);
+const JACKPOT_CHANCE = 1 / SLOT_COMBOS + (1 - 1 / SLOT_COMBOS) * JACKPOT_UPGRADE_CHANCE;
 const BETS = [10, 25, 50, 100];
 
 const RED_NUMBERS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 
 const EVEN_MONEY_BETS = [
-  { key: "rot", label: "Rot", multiplier: 2, color: "red", test: (n) => RED_NUMBERS.has(n) },
-  { key: "schwarz", label: "Schwarz", multiplier: 2, color: "black", test: (n) => n !== 0 && !RED_NUMBERS.has(n) },
-  { key: "gerade", label: "Gerade", multiplier: 2, test: (n) => n !== 0 && n % 2 === 0 },
-  { key: "ungerade", label: "Ungerade", multiplier: 2, test: (n) => n % 2 === 1 },
-  { key: "niedrig", label: "1 – 18", multiplier: 2, test: (n) => n >= 1 && n <= 18 },
-  { key: "hoch", label: "19 – 36", multiplier: 2, test: (n) => n >= 19 },
+  { key: "rot", labelKey: "bet.red", multiplier: 2, color: "red", test: (n) => RED_NUMBERS.has(n) },
+  { key: "schwarz", labelKey: "bet.black", multiplier: 2, color: "black", test: (n) => n !== 0 && !RED_NUMBERS.has(n) },
+  { key: "gerade", labelKey: "bet.even", multiplier: 2, test: (n) => n !== 0 && n % 2 === 0 },
+  { key: "ungerade", labelKey: "bet.odd", multiplier: 2, test: (n) => n % 2 === 1 },
+  { key: "niedrig", labelKey: "bet.low", multiplier: 2, test: (n) => n >= 1 && n <= 18 },
+  { key: "hoch", labelKey: "bet.high", multiplier: 2, test: (n) => n >= 19 },
 ];
 
 /* ---------- Zustand ---------- */
 
-const format = new Intl.NumberFormat("de-DE");
+// Zahlen und Quoten folgen der gewählten Sprache.
+const numberFormats = new Map();
+
+function formatNumber(value) {
+  const locale = langLocale();
+  let formatter = numberFormats.get(locale);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale);
+    numberFormats.set(locale, formatter);
+  }
+  return formatter.format(value);
+}
+
+const format = { format: formatNumber };
+
+function formatOdds(value) {
+  return new Intl.NumberFormat(langLocale(), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(value);
+}
 
 function defaultState() {
   return {
     balance: START_BALANCE,
     slotBet: 25,
     rouletteBet: 25,
+    blackjackBet: 25,
+    pokerBet: 25,
+    horseBet: 25,
+    horsePick: null,
+    dealerBet: 100,
+    dealerUnlocked: false,
+    luckUntil: 0,
     selection: null, // { key, label, multiplier, test }
     rounds: 0,
     wagered: 0,
@@ -58,6 +93,8 @@ function loadState() {
     // Eine gespeicherte Auswahl enthält keine Funktion – neu verknüpfen.
     state.selection = saved.selection ? findSelection(saved.selection.key) : null;
     if (!Number.isFinite(state.balance) || state.balance < 0) state.balance = START_BALANCE;
+    // Unendlich lässt sich nicht als Zahl speichern – dafür gibt es das Flag.
+    if (saved.infiniteBalance) state.balance = Number.POSITIVE_INFINITY;
     return state;
   } catch {
     return defaultState();
@@ -67,9 +104,15 @@ function loadState() {
 function saveState() {
   try {
     const { selection, ...rest } = state;
+    const infinite = !Number.isFinite(state.balance);
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ ...rest, selection: selection ? { key: selection.key } : null }),
+      JSON.stringify({
+        ...rest,
+        balance: infinite ? 0 : rest.balance,
+        infiniteBalance: infinite,
+        selection: selection ? { key: selection.key } : null,
+      }),
     );
   } catch {
     /* Speichern ist optional – das Spiel läuft auch ohne. */
@@ -86,6 +129,7 @@ const ui = {
   balance: $("balance"),
   toast: $("toast"),
   reels: Array.from(document.querySelectorAll(".reel")),
+  lever: $("slot-lever"),
   slotBets: $("slot-bets"),
   slotSpin: $("slot-spin"),
   slotResult: $("slot-result"),
@@ -102,9 +146,47 @@ const ui = {
   statsGrid: $("stats-grid"),
   topup: $("topup"),
   reset: $("reset"),
+  bjDealer: $("bj-dealer"),
+  bjPlayer: $("bj-player"),
+  bjDealerValue: $("bj-dealer-value"),
+  bjPlayerValue: $("bj-player-value"),
+  bjBets: $("bj-bets"),
+  bjDeal: $("bj-deal"),
+  bjHit: $("bj-hit"),
+  bjStand: $("bj-stand"),
+  bjResult: $("bj-result"),
+  pokerCards: $("poker-cards"),
+  pokerBets: $("poker-bets"),
+  pokerDeal: $("poker-deal"),
+  pokerDraw: $("poker-draw"),
+  pokerResult: $("poker-result"),
+  pokerPaytable: $("poker-paytable"),
+  horseList: $("horse-list"),
+  horseTrack: $("horse-track"),
+  horseBets: $("horse-bets"),
+  horseStart: $("horse-start"),
+  horseResult: $("horse-result"),
   intro: $("intro"),
   introStart: $("intro-start"),
   brand: $("brand-home"),
+  cheatForm: $("cheat-form"),
+  cheatInput: $("cheat-input"),
+  cheatHint: $("cheat-hint"),
+  cheatDrawer: $("cheat-drawer"),
+  cheatDrawerPanel: $("cheat-drawer-panel"),
+  cheatDrawerToggle: $("cheat-drawer-toggle"),
+  cheatDrawerForm: $("cheat-drawer-form"),
+  cheatDrawerInput: $("cheat-drawer-input"),
+  cheatDrawerHint: $("cheat-drawer-hint"),
+  cheatDrawerList: $("cheat-drawer-list"),
+  luckBadge: $("luck-badge"),
+  luckTime: $("luck-time"),
+  dealerPanel: $("panel-dealer"),
+  dealerReels: Array.from(document.querySelectorAll(".dealer-reel")),
+  dealerBets: $("dealer-bets"),
+  dealerSpin: $("dealer-spin"),
+  dealerResult: $("dealer-result"),
+  dealerPaytable: $("dealer-paytable"),
   themeToggle: $("theme-toggle"),
   themeIcon: $("theme-icon"),
   themeText: $("theme-text"),
@@ -127,11 +209,11 @@ function applyTheme(theme) {
   const light = theme === "light";
   document.documentElement.dataset.theme = light ? "light" : "dark";
   ui.themeIcon.textContent = light ? "🌙" : "☀";
-  ui.themeText.textContent = light ? "Dunkel" : "Hell";
+  ui.themeText.textContent = light ? t("theme.dark") : t("theme.light");
   ui.themeToggle.setAttribute("aria-pressed", String(light));
   ui.themeToggle.setAttribute(
     "aria-label",
-    light ? "Zu dunklem Design wechseln" : "Zu hellem Design wechseln",
+    light ? t("theme.toDark") : t("theme.toLight"),
   );
   try {
     localStorage.setItem(THEME_KEY, light ? "light" : "dark");
@@ -160,6 +242,10 @@ function numberColor(n) {
   return RED_NUMBERS.has(n) ? "red" : "black";
 }
 
+function colorName(color) {
+  return t(`color.${color}`);
+}
+
 function findSelection(key) {
   if (key == null) return null;
   const even = EVEN_MONEY_BETS.find((b) => b.key === key);
@@ -168,17 +254,24 @@ function findSelection(key) {
   if (match) {
     const n = Number(match[1]);
     if (n >= 0 && n <= 36) {
-      return { key, label: `Zahl ${n}`, multiplier: 36, test: (value) => value === n };
+      return { key, number: n, multiplier: 36, test: (value) => value === n };
     }
   }
   return null;
+}
+
+function selectionLabel(selection) {
+  if (!selection) return "";
+  if (selection.labelKey) return t(selection.labelKey);
+  if (selection.number != null) return t("bet.number", { n: selection.number });
+  return "";
 }
 
 /* ---------- Guthaben ---------- */
 
 function takeBet(amount) {
   if (state.balance < amount) {
-    toast("Nicht genug Chips. Setz weniger oder füll nach.");
+    toast(t("toast.notEnough"));
     return false;
   }
   state.balance -= amount;
@@ -197,6 +290,16 @@ function payWin(amount) {
 function renderWallet() {
   ui.balance.textContent = format.format(state.balance);
   ui.topup.disabled = state.balance >= TOPUP_LIMIT;
+
+  // Einsätze hängen am Guthaben – deshalb hier zentral mitpflegen,
+  // damit Nachfüllen und Cheat-Codes die Buttons wieder freischalten.
+  ui.slotSpin.disabled = slotsBusy || state.balance < state.slotBet;
+  ui.bjDeal.disabled = blackjack.active || state.balance < state.blackjackBet;
+  ui.pokerDeal.disabled = poker.phase === "holding" || state.balance < state.pokerBet;
+  ui.horseStart.disabled =
+    raceRunning || state.horsePick == null || state.balance < state.horseBet;
+  ui.dealerSpin.disabled =
+    dealerBusy || !state.dealerUnlocked || state.balance < state.dealerBet;
 }
 
 /* ---------- Tabs ---------- */
@@ -223,6 +326,12 @@ function slotPayout(results, bet) {
   return 0;
 }
 
+/** Zusätzlicher Jackpot-Wurf: verdoppelt die Chance auf 1 : 108. */
+function maybeJackpot(results) {
+  if (results.every((symbol) => symbol === "7")) return results;
+  return Math.random() < JACKPOT_UPGRADE_CHANCE ? ["7", "7", "7"] : results;
+}
+
 function renderSlotBets() {
   ui.slotBets.replaceChildren(
     ...BETS.map((value) => {
@@ -245,10 +354,13 @@ function renderSlotBets() {
 function renderPaytable() {
   const rows = [
     ...Object.entries(SLOT_TRIPLE).map(([symbol, multiplier]) => ({
-      label: `${symbol} ${symbol} ${symbol}`,
+      label:
+        symbol === "7"
+          ? `${symbol} ${symbol} ${symbol} · 1 : ${Math.round(1 / JACKPOT_CHANCE)}`
+          : `${symbol} ${symbol} ${symbol}`,
       value: `${multiplier}×`,
     })),
-    { label: "zwei gleiche", value: "1× (Einsatz zurück)" },
+    { label: t("slots.pair"), value: t("slots.pairValue") },
   ];
 
   ui.slotPaytable.replaceChildren(
@@ -264,6 +376,16 @@ function renderPaytable() {
   );
 }
 
+/** Zieht den Hebel: kurz ausholen, runter, zurückschnappen. */
+function pullLever() {
+  if (!ui.lever) return;
+  ui.lever.classList.remove("is-pulled");
+  void ui.lever.offsetWidth; // Animation neu anstoßen
+  ui.lever.classList.add("is-pulled");
+  clearTimeout(pullLever.timer);
+  pullLever.timer = setTimeout(() => ui.lever.classList.remove("is-pulled"), 950);
+}
+
 async function spinSlots() {
   if (slotsBusy) return;
   const bet = state.slotBet;
@@ -271,12 +393,24 @@ async function spinSlots() {
 
   slotsBusy = true;
   ui.slotSpin.disabled = true;
-  ui.slotResult.textContent = "Die Walzen drehen …";
+  ui.slotResult.textContent = t("slots.spinning");
   ui.slotResult.className = "result";
+  pullLever();
   renderWallet();
   saveState();
 
-  const results = ui.reels.map(() => randomSymbol());
+  let results = ui.reels.map(() => randomSymbol());
+
+  // Glückscode: ein Verlust wird mit 75 % Chance neu ausgewürfelt.
+  if (luckActive()) {
+    for (let attempt = 0; attempt < 5 && slotPayout(results, bet) === 0; attempt++) {
+      if (Math.random() >= LUCK_CHANCE) break;
+      results = ui.reels.map(() => randomSymbol());
+    }
+  }
+
+  results = maybeJackpot(results);
+
   const settled = ui.reels.map(() => false);
   const ticker = setInterval(() => {
     ui.reels.forEach((reel, i) => {
@@ -301,22 +435,157 @@ async function spinSlots() {
 
   if (payout > bet) {
     payWin(payout);
-    ui.slotResult.textContent = `Dreimal ${a} – ${format.format(payout)} Chips zurück! (+${format.format(payout - bet)})`;
+    ui.slotResult.textContent = t("slots.triple", {
+      symbol: a,
+      payout: format.format(payout),
+      net: format.format(payout - bet),
+    });
     ui.slotResult.className = "result win";
-    toast(`Gewinn: +${format.format(payout - bet)} Chips`);
+    toast(t("toast.win", { amount: format.format(payout - bet) }));
   } else if (payout === bet) {
     payWin(payout);
-    ui.slotResult.textContent = `Zwei gleiche – Einsatz zurück (${format.format(payout)} Chips).`;
+    ui.slotResult.textContent = t("slots.pairMsg", { payout: format.format(payout) });
     ui.slotResult.className = "result";
   } else {
-    ui.slotResult.textContent = `Nichts. −${format.format(bet)} Chips.`;
+    ui.slotResult.textContent = t("slots.loss", { amount: format.format(bet) });
     ui.slotResult.className = "result loss";
   }
 
+  slotsBusy = false;
   renderWallet();
   saveState();
-  slotsBusy = false;
-  ui.slotSpin.disabled = state.balance < state.slotBet;
+}
+
+/* ---------- Dealer’s Room (geheimes sechstes Spiel, ×10) ---------- */
+
+let dealerBusy = false;
+
+const DEALER_MULTIPLIER = 10;
+const DEALER_BETS = [50, 100, 250, 500];
+
+function dealerPayout(results, bet) {
+  const [a, b, c] = results;
+  if (a === b && b === c) return bet * (SLOT_TRIPLE[a] ?? 0) * DEALER_MULTIPLIER;
+  if (a === b || b === c || a === c) return bet * DEALER_MULTIPLIER;
+  return 0;
+}
+
+function renderDealerBets() {
+  ui.dealerBets.replaceChildren(
+    ...DEALER_BETS.map((value) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip" + (value === state.dealerBet ? " is-active" : "");
+      button.textContent = format.format(value);
+      button.setAttribute("aria-pressed", String(value === state.dealerBet));
+      button.addEventListener("click", () => {
+        if (dealerBusy) return;
+        state.dealerBet = value;
+        saveState();
+        renderDealerBets();
+        renderWallet();
+      });
+      return button;
+    }),
+  );
+}
+
+function renderDealerPaytable() {
+  const rows = [
+    ...Object.entries(SLOT_TRIPLE).map(([symbol, multiplier]) => ({
+      label: `${symbol} ${symbol} ${symbol}`,
+      value: `${multiplier * DEALER_MULTIPLIER}×`,
+    })),
+    { label: t("slots.pair"), value: `${DEALER_MULTIPLIER}×` },
+  ];
+
+  ui.dealerPaytable.replaceChildren(
+    ...rows.map((row) => {
+      const li = document.createElement("li");
+      const label = document.createElement("span");
+      label.textContent = `${row.label} `;
+      const value = document.createElement("strong");
+      value.textContent = row.value;
+      li.append(label, value);
+      return li;
+    }),
+  );
+}
+
+function unlockDealer() {
+  const already = Boolean(state.dealerUnlocked);
+  state.dealerUnlocked = true;
+  saveState();
+  showPanel("dealer");
+
+  window.setTimeout(() => {
+    const top = ui.dealerPanel.getBoundingClientRect().top + window.scrollY - 84;
+    gentleScrollTo(top);
+  }, 140);
+
+  toast(already ? t("dealer.already") : t("dealer.unlocked"));
+}
+
+async function spinDealer() {
+  if (dealerBusy || !state.dealerUnlocked) return;
+  const bet = state.dealerBet;
+  if (!takeBet(bet)) return;
+
+  dealerBusy = true;
+  ui.dealerSpin.disabled = true;
+  ui.dealerResult.textContent = t("dealer.spinning");
+  ui.dealerResult.className = "result";
+  renderWallet();
+  saveState();
+
+  let results = ui.dealerReels.map(() => randomSymbol());
+
+  // Das Glück aus LUCKYME gilt auch hier.
+  if (luckActive()) {
+    for (let attempt = 0; attempt < 5 && dealerPayout(results, bet) === 0; attempt++) {
+      if (Math.random() >= LUCK_CHANCE) break;
+      results = ui.dealerReels.map(() => randomSymbol());
+    }
+  }
+
+  const settled = ui.dealerReels.map(() => false);
+  const ticker = setInterval(() => {
+    ui.dealerReels.forEach((reel, i) => {
+      if (!settled[i]) reel.textContent = randomSymbol();
+    });
+  }, 65);
+
+  for (let i = 0; i < ui.dealerReels.length; i++) {
+    await sleep(560 + i * 400);
+    settled[i] = true;
+    const reel = ui.dealerReels[i];
+    reel.textContent = results[i];
+    reel.classList.remove("settle");
+    void reel.offsetWidth;
+    reel.classList.add("settle");
+  }
+
+  clearInterval(ticker);
+
+  const payout = dealerPayout(results, bet);
+
+  if (payout > 0) {
+    payWin(payout);
+    ui.dealerResult.textContent = t("dealer.winMsg", {
+      reels: results.join(" "),
+      payout: format.format(payout),
+      net: format.format(payout - bet),
+    });
+    ui.dealerResult.className = "result win";
+    toast(t("dealer.toast", { net: format.format(payout - bet) }));
+  } else {
+    ui.dealerResult.textContent = t("dealer.loss", { amount: format.format(bet) });
+    ui.dealerResult.className = "result loss";
+  }
+
+  dealerBusy = false;
+  renderWallet();
+  saveState();
 }
 
 /* ---------- Roulette ---------- */
@@ -346,11 +615,13 @@ function renderBetSelection() {
   });
 
   if (state.selection) {
-    ui.betSummary.innerHTML =
-      `Deine Wette: <strong>${state.selection.label}</strong> · ${format.format(state.rouletteBet)} Chips · ` +
-      `Auszahlung ${state.selection.multiplier}×`;
+    ui.betSummary.innerHTML = t("roulette.selectionHtml", {
+      label: selectionLabel(state.selection),
+      bet: format.format(state.rouletteBet),
+      mult: state.selection.multiplier,
+    });
   } else {
-    ui.betSummary.textContent = "Wähle ein Feld für deine Wette.";
+    ui.betSummary.textContent = t("roulette.choose");
   }
 
   ui.rouletteSpin.disabled = rouletteBusy || !state.selection || state.balance < state.rouletteBet;
@@ -383,7 +654,7 @@ function buildRouletteTable() {
       button.type = "button";
       button.className = "bet" + (bet.color ? ` ${bet.color}` : "");
       button.dataset.key = bet.key;
-      button.textContent = bet.label;
+      button.textContent = selectionLabel(bet);
       button.addEventListener("click", () => selectBet(bet));
       return button;
     }),
@@ -397,7 +668,10 @@ function buildRouletteTable() {
     button.className = `bet num ${numberColor(n)}`;
     button.dataset.key = key;
     button.textContent = String(n);
-    button.setAttribute("aria-label", `Zahl ${n} ${numberColor(n) === "red" ? "rot" : numberColor(n) === "green" ? "grün" : "schwarz"}`);
+    button.setAttribute(
+      "aria-label",
+      t("roulette.numberAria", { n, color: colorName(numberColor(n)) }),
+    );
     button.addEventListener("click", () => selectBet(findSelection(key)));
     numbers.push(button);
   }
@@ -419,7 +693,7 @@ async function spinRoulette() {
   if (rouletteBusy) return;
   const bet = state.rouletteBet;
   const selection = state.selection;
-  if (!selection) return toast("Wähle zuerst ein Feld.");
+  if (!selection) return toast(t("roulette.needBet"));
   if (!takeBet(bet)) return;
 
   rouletteBusy = true;
@@ -429,14 +703,22 @@ async function spinRoulette() {
 
   const ball = ui.rouletteResult;
   ball.className = "ball rolling";
-  ui.betSummary.textContent = "Die Kugel läuft …";
+  ui.betSummary.textContent = t("roulette.rolling");
 
   for (let i = 0; i < 10; i++) {
     ball.textContent = String(randomInt(37));
     await sleep(90);
   }
 
-  const result = randomInt(37);
+  let result = randomInt(37);
+
+  if (luckActive()) {
+    for (let attempt = 0; attempt < 8 && !selection.test(result); attempt++) {
+      if (Math.random() >= LUCK_CHANCE) break;
+      result = randomInt(37);
+    }
+  }
+
   const color = numberColor(result);
   ball.textContent = String(result);
   ball.className = `ball ${color}`;
@@ -449,14 +731,20 @@ async function spinRoulette() {
 
   if (payout > 0) {
     payWin(payout);
-    toast(`Gewinn: +${format.format(payout - bet)} Chips`);
-    ui.betSummary.innerHTML =
-      `<strong>${result}</strong> (${color === "green" ? "grün" : color === "red" ? "rot" : "schwarz"}) – ` +
-      `${selection.label} gewinnt: <strong>+${format.format(payout - bet)}</strong> Chips.`;
+    toast(t("toast.win", { amount: format.format(payout - bet) }));
+    ui.betSummary.innerHTML = t("roulette.winHtml", {
+      n: result,
+      color: colorName(color),
+      bet: selectionLabel(selection),
+      net: format.format(payout - bet),
+    });
   } else {
-    ui.betSummary.innerHTML =
-      `<strong>${result}</strong> (${color === "green" ? "grün" : color === "red" ? "rot" : "schwarz"}) – ` +
-      `${selection.label} verliert: −${format.format(bet)} Chips.`;
+    ui.betSummary.innerHTML = t("roulette.lossHtml", {
+      n: result,
+      color: colorName(color),
+      bet: selectionLabel(selection),
+      amount: format.format(bet),
+    });
   }
 
   renderWallet();
@@ -465,21 +753,660 @@ async function spinRoulette() {
   renderBetSelection();
 }
 
+/* ============================================================
+   Kartenspiele – gemeinsame Helfer
+   ============================================================ */
+
+const SUITS = [
+  { symbol: "♠", color: "black" },
+  { symbol: "♥", color: "red" },
+  { symbol: "♦", color: "red" },
+  { symbol: "♣", color: "black" },
+];
+
+const RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "B", "D", "K", "A"];
+
+function freshDeck() {
+  const deck = [];
+  for (const suit of SUITS) {
+    for (const rank of RANKS) {
+      deck.push({ rank, suit: suit.symbol, color: suit.color });
+    }
+  }
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+function rankLabel(rank) {
+  if (rank === "B") return t("rank.jack");
+  if (rank === "D") return t("rank.queen");
+  return rank;
+}
+
+function cardPoints(rank) {
+  if (rank === "A") return 11;
+  if (rank === "B" || rank === "D" || rank === "K") return 10;
+  return Number(rank);
+}
+
+function handPoints(cards) {
+  let total = cards.reduce((sum, card) => sum + cardPoints(card.rank), 0);
+  let aces = cards.filter((card) => card.rank === "A").length;
+  while (total > 21 && aces > 0) {
+    total -= 10;
+    aces -= 1;
+  }
+  return total;
+}
+
+function cardElement(card, options = {}) {
+  const element = document.createElement("div");
+  element.className = "play-card";
+
+  if (options.faceDown) {
+    element.classList.add("back");
+    return element;
+  }
+
+  if (card.color === "red") element.classList.add("red");
+
+  if (options.held) {
+    element.classList.add("held");
+    const badge = document.createElement("span");
+    badge.className = "hold-badge";
+    badge.textContent = t("poker.held");
+    element.append(badge);
+  }
+
+  const rank = document.createElement("span");
+  rank.className = "card-rank";
+  rank.textContent = rankLabel(card.rank);
+
+  const suit = document.createElement("span");
+  suit.className = "card-suit";
+  suit.textContent = card.suit;
+
+  element.append(rank, suit);
+  return element;
+}
+
+function renderBetRow(container, current, onPick, locked = false) {
+  container.replaceChildren(
+    ...BETS.map((value) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip" + (value === current ? " is-active" : "");
+      button.textContent = format.format(value);
+      button.disabled = locked;
+      button.setAttribute("aria-pressed", String(value === current));
+      button.addEventListener("click", () => onPick(value));
+      return button;
+    }),
+  );
+}
+
+/* ============================================================
+   Blackjack
+   ============================================================ */
+
+const blackjack = { active: false, deck: [], player: [], dealer: [], bet: 0 };
+
+function setBlackjackMessage(text, tone = "") {
+  ui.bjResult.textContent = text;
+  ui.bjResult.className = "result" + (tone ? ` ${tone}` : "");
+}
+
+function renderBlackjack(options = {}) {
+  const hideDealer = options.hideDealer === true;
+
+  ui.bjPlayer.replaceChildren(...blackjack.player.map((card) => cardElement(card)));
+  ui.bjDealer.replaceChildren(
+    ...blackjack.dealer.map((card, index) =>
+      cardElement(card, { faceDown: hideDealer && index === 1 }),
+    ),
+  );
+
+  ui.bjPlayerValue.textContent = blackjack.player.length
+    ? String(handPoints(blackjack.player))
+    : "–";
+
+  if (!blackjack.dealer.length) {
+    ui.bjDealerValue.textContent = "–";
+  } else if (hideDealer) {
+    ui.bjDealerValue.textContent = `${handPoints([blackjack.dealer[0]])} + ?`;
+  } else {
+    ui.bjDealerValue.textContent = String(handPoints(blackjack.dealer));
+  }
+
+  renderBetRow(
+    ui.bjBets,
+    state.blackjackBet,
+    (value) => {
+      state.blackjackBet = value;
+      saveState();
+      renderBlackjack({ hideDealer });
+    },
+    blackjack.active,
+  );
+
+  ui.bjDeal.disabled = blackjack.active || state.balance < state.blackjackBet;
+  ui.bjHit.disabled = !blackjack.active;
+  ui.bjStand.disabled = !blackjack.active;
+}
+
+function dealBlackjack() {
+  if (blackjack.active) return;
+  const bet = state.blackjackBet;
+  if (!takeBet(bet)) return;
+
+  blackjack.deck = freshDeck();
+  blackjack.player = [blackjack.deck.pop(), blackjack.deck.pop()];
+  blackjack.dealer = [blackjack.deck.pop(), blackjack.deck.pop()];
+  blackjack.bet = bet;
+  blackjack.active = true;
+
+  renderWallet();
+  saveState();
+  renderBlackjack({ hideDealer: true });
+  setBlackjackMessage(t("blackjack.turn"));
+
+  if (handPoints(blackjack.player) === 21) resolveBlackjack();
+}
+
+function hitBlackjack() {
+  if (!blackjack.active) return;
+
+  blackjack.player.push(blackjack.deck.pop());
+  const points = handPoints(blackjack.player);
+
+  if (points > 21) {
+    blackjack.active = false;
+    renderBlackjack({ hideDealer: false });
+    setBlackjackMessage(
+      t("blackjack.bust", { points, amount: format.format(blackjack.bet) }),
+      "loss",
+    );
+    renderWallet();
+    renderStats();
+    saveState();
+    return;
+  }
+
+  renderBlackjack({ hideDealer: true });
+
+  if (points === 21) standBlackjack();
+}
+
+function standBlackjack() {
+  if (!blackjack.active) return;
+
+  while (handPoints(blackjack.dealer) < 17) {
+    blackjack.dealer.push(blackjack.deck.pop());
+  }
+  resolveBlackjack();
+}
+
+function resolveBlackjack() {
+  blackjack.active = false;
+
+  const bet = blackjack.bet;
+  const player = handPoints(blackjack.player);
+  const dealer = handPoints(blackjack.dealer);
+  const playerBlackjack = blackjack.player.length === 2 && player === 21;
+  const dealerBlackjack = blackjack.dealer.length === 2 && dealer === 21;
+
+  renderBlackjack({ hideDealer: false });
+
+  let payout = 0;
+  let message = "";
+  let tone = "";
+
+  if (playerBlackjack && dealerBlackjack) {
+    payout = bet;
+    message = t("blackjack.bothBlackjack", { bet: format.format(bet) });
+  } else if (playerBlackjack) {
+    payout = Math.round(bet * 2.5);
+    message = t("blackjack.playerBlackjack", { net: format.format(payout - bet) });
+    tone = "win";
+  } else if (dealerBlackjack) {
+    message = t("blackjack.dealerBlackjack", { amount: format.format(bet) });
+    tone = "loss";
+  } else if (player > 21) {
+    message = t("blackjack.bust", { points: player, amount: format.format(bet) });
+    tone = "loss";
+  } else if (dealer > 21) {
+    payout = bet * 2;
+    message = t("blackjack.dealerBust", { points: dealer, bet: format.format(bet) });
+    tone = "win";
+  } else if (player > dealer) {
+    payout = bet * 2;
+    message = t("blackjack.win", {
+      player,
+      dealer,
+      bet: format.format(bet),
+    });
+    tone = "win";
+  } else if (player === dealer) {
+    payout = bet;
+    message = t("blackjack.push", { player, dealer });
+  } else {
+    message = t("blackjack.loss", {
+      player,
+      dealer,
+      bet: format.format(bet),
+    });
+    tone = "loss";
+  }
+
+  if (payout > 0) payWin(payout);
+  if (payout > bet) toast(t("toast.win", { amount: format.format(payout - bet) }));
+
+  setBlackjackMessage(message, tone);
+  renderWallet();
+  renderStats();
+  saveState();
+}
+
+/* ============================================================
+   Poker (Five Card Draw)
+   ============================================================ */
+
+const POKER_PAYOUTS = [
+  { key: "royal", labelKey: "poker.hand.royal", multiplier: 250 },
+  { key: "straight-flush", labelKey: "poker.hand.straightFlush", multiplier: 50 },
+  { key: "four", labelKey: "poker.hand.four", multiplier: 25 },
+  { key: "full-house", labelKey: "poker.hand.fullHouse", multiplier: 9 },
+  { key: "flush", labelKey: "poker.hand.flush", multiplier: 6 },
+  { key: "straight", labelKey: "poker.hand.straight", multiplier: 4 },
+  { key: "three", labelKey: "poker.hand.three", multiplier: 3 },
+  { key: "two-pair", labelKey: "poker.hand.twoPair", multiplier: 2 },
+  { key: "jacks", labelKey: "poker.hand.jacks", multiplier: 1 },
+];
+
+const poker = { deck: [], hand: [], held: [], bet: 0, phase: "idle" };
+
+function rankValue(rank) {
+  if (rank === "A") return 14;
+  if (rank === "K") return 13;
+  if (rank === "D") return 12;
+  if (rank === "B") return 11;
+  return Number(rank);
+}
+
+function evaluatePokerHand(cards) {
+  const values = cards.map((card) => rankValue(card.rank)).sort((a, b) => a - b);
+  const unique = [...new Set(values)];
+  const counts = new Map();
+  values.forEach((value) => counts.set(value, (counts.get(value) ?? 0) + 1));
+  const groups = [...counts.values()].sort((a, b) => b - a);
+
+  const flush = cards.every((card) => card.suit === cards[0].suit);
+  const wheel = values.join(",") === "2,3,4,5,14";
+  const straight = unique.length === 5 && (values[4] - values[0] === 4 || wheel);
+
+  if (straight && flush && values[0] === 10) return POKER_PAYOUTS[0];
+  if (straight && flush) return POKER_PAYOUTS[1];
+  if (groups[0] === 4) return POKER_PAYOUTS[2];
+  if (groups[0] === 3 && groups[1] === 2) return POKER_PAYOUTS[3];
+  if (flush) return POKER_PAYOUTS[4];
+  if (straight) return POKER_PAYOUTS[5];
+  if (groups[0] === 3) return POKER_PAYOUTS[6];
+  if (groups[0] === 2 && groups[1] === 2) return POKER_PAYOUTS[7];
+
+  if (groups[0] === 2) {
+    const pair = [...counts.entries()].find(([, count]) => count === 2);
+    if (pair && pair[0] >= 11) return POKER_PAYOUTS[8];
+  }
+
+  return { key: "none", labelKey: "poker.loss", multiplier: 0 };
+}
+
+function renderPoker() {
+  ui.pokerCards.replaceChildren(
+    ...poker.hand.map((card, index) => {
+      const element = cardElement(card, { held: poker.held[index] });
+
+      if (poker.phase === "holding") {
+        element.classList.add("clickable");
+        element.tabIndex = 0;
+        element.setAttribute("role", "button");
+        element.setAttribute("aria-pressed", String(poker.held[index] === true));
+        element.setAttribute(
+          "aria-label",
+          `${rankLabel(card.rank)} ${card.suit} ${
+            poker.held[index] ? t("poker.hold") : t("poker.discard")
+          }`,
+        );
+
+        const toggle = () => {
+          poker.held[index] = !poker.held[index];
+          renderPoker();
+        };
+
+        element.addEventListener("click", toggle);
+        element.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggle();
+          }
+        });
+      }
+
+      return element;
+    }),
+  );
+
+  renderBetRow(
+    ui.pokerBets,
+    state.pokerBet,
+    (value) => {
+      state.pokerBet = value;
+      saveState();
+      renderPoker();
+    },
+    poker.phase === "holding",
+  );
+
+  ui.pokerDeal.disabled = poker.phase === "holding" || state.balance < state.pokerBet;
+  ui.pokerDraw.disabled = poker.phase !== "holding";
+}
+
+function renderPokerPaytable() {
+  ui.pokerPaytable.replaceChildren(
+    ...POKER_PAYOUTS.map((row) => {
+      const li = document.createElement("li");
+      li.textContent = `${t(row.labelKey)} `;
+      const value = document.createElement("strong");
+      value.textContent = `${row.multiplier}×`;
+      li.append(value);
+      return li;
+    }),
+  );
+}
+
+function dealPoker() {
+  if (poker.phase === "holding") return;
+  const bet = state.pokerBet;
+  if (!takeBet(bet)) return;
+
+  poker.deck = freshDeck();
+  poker.hand = [
+    poker.deck.pop(),
+    poker.deck.pop(),
+    poker.deck.pop(),
+    poker.deck.pop(),
+    poker.deck.pop(),
+  ];
+  poker.held = [false, false, false, false, false];
+  poker.bet = bet;
+  poker.phase = "holding";
+
+  renderWallet();
+  saveState();
+  renderPoker();
+  ui.pokerResult.textContent = t("poker.holdPrompt");
+  ui.pokerResult.className = "result";
+}
+
+function drawPoker() {
+  if (poker.phase !== "holding") return;
+
+  poker.hand = poker.hand.map((card, index) => (poker.held[index] ? card : poker.deck.pop()));
+  poker.phase = "done";
+
+  const result = evaluatePokerHand(poker.hand);
+  const bet = poker.bet;
+  renderPoker();
+
+  if (result.multiplier > 1) {
+    const payout = bet * result.multiplier;
+    payWin(payout);
+    ui.pokerResult.textContent = t("poker.winMsg", {
+      hand: t(result.labelKey),
+      mult: result.multiplier,
+      net: format.format(payout - bet),
+    });
+    ui.pokerResult.className = "result win";
+    toast(t("toast.win", { amount: format.format(payout - bet) }));
+  } else if (result.multiplier === 1) {
+    // Paar Buben oder besser: Einsatz zurück, kein Gewinn-Toast mit +0.
+    payWin(bet);
+    ui.pokerResult.textContent = t("poker.push", {
+      hand: t(result.labelKey),
+      bet: format.format(bet),
+    });
+    ui.pokerResult.className = "result";
+  } else {
+    ui.pokerResult.textContent = t("poker.loss", { bet: format.format(bet) });
+    ui.pokerResult.className = "result loss";
+  }
+
+  renderWallet();
+  renderStats();
+  saveState();
+}
+
+/* ============================================================
+   Pferderennen
+   ============================================================ */
+
+const HORSES = [
+  { nameKey: "horse.1", chance: 0.34 },
+  { nameKey: "horse.2", chance: 0.24 },
+  { nameKey: "horse.3", chance: 0.18 },
+  { nameKey: "horse.4", chance: 0.14 },
+  { nameKey: "horse.5", chance: 0.1 },
+];
+
+function horseName(index) {
+  return t(HORSES[index].nameKey);
+}
+
+// Buchmacher-Marge: rund 90 % der Einsätze gehen zurück.
+const BOOKIE_FACTOR = 0.9;
+
+let raceRunning = false;
+
+function horseOdds(horse) {
+  return Number((BOOKIE_FACTOR / horse.chance).toFixed(1));
+}
+
+function buildTrack() {
+  ui.horseTrack.replaceChildren(
+    ...HORSES.map((horse, index) => {
+      const lane = document.createElement("div");
+      lane.className = "lane";
+
+      const name = document.createElement("span");
+      name.className = "lane-name";
+      name.textContent = horseName(index);
+
+      const runner = document.createElement("span");
+      runner.className = "runner";
+      runner.textContent = "🏇";
+      runner.style.left = "34%";
+
+      lane.append(name, runner);
+      return lane;
+    }),
+  );
+}
+
+function renderHorses() {
+  ui.horseList.replaceChildren(
+    ...HORSES.map((horse, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "horse" + (state.horsePick === index ? " is-active" : "");
+      button.disabled = raceRunning;
+      button.setAttribute("aria-pressed", String(state.horsePick === index));
+
+      const name = document.createElement("span");
+      name.textContent = horseName(index);
+
+      const odds = document.createElement("span");
+      odds.className = "odds";
+      odds.textContent = `${formatOdds(horseOdds(horse))}×`;
+
+      button.append(name, odds);
+      button.addEventListener("click", () => {
+        if (raceRunning) return;
+        state.horsePick = index;
+        saveState();
+        renderHorses();
+      });
+
+      return button;
+    }),
+  );
+
+  renderBetRow(
+    ui.horseBets,
+    state.horseBet,
+    (value) => {
+      state.horseBet = value;
+      saveState();
+      renderHorses();
+    },
+    raceRunning,
+  );
+
+  ui.horseStart.disabled =
+    raceRunning || state.horsePick == null || state.balance < state.horseBet;
+}
+
+function pickHorse() {
+  let roll = Math.random();
+  for (let index = 0; index < HORSES.length; index++) {
+    roll -= HORSES[index].chance;
+    if (roll <= 0) return index;
+  }
+  return HORSES.length - 1;
+}
+
+function animateRace(winnerIndex) {
+  const runners = Array.from(ui.horseTrack.querySelectorAll(".runner"));
+  const durations = HORSES.map(() => 2100 + Math.random() * 800);
+  durations[winnerIndex] = Math.min(...durations) * 0.9;
+
+  return new Promise((resolve) => {
+    const start = performance.now();
+
+    const step = (now) => {
+      const elapsed = now - start;
+      let finished = true;
+
+      runners.forEach((runner, index) => {
+        const progress = Math.min(1, elapsed / durations[index]);
+        runner.style.left = `${34 + progress * 58}%`;
+        if (progress < 1) finished = false;
+      });
+
+      if (finished) resolve();
+      else requestAnimationFrame(step);
+    };
+
+    requestAnimationFrame(step);
+  });
+}
+
+async function startHorseRace() {
+  if (raceRunning) return;
+  if (state.horsePick == null) return toast(t("horses.needPick"));
+  if (!takeBet(state.horseBet)) return;
+
+  const bet = state.horseBet;
+  raceRunning = true;
+  renderWallet();
+  saveState();
+  renderHorses();
+
+  ui.horseResult.textContent = t("horses.running");
+  ui.horseResult.className = "result";
+
+  let winner = pickHorse();
+
+  if (luckActive() && winner !== state.horsePick && Math.random() < LUCK_CHANCE) {
+    winner = state.horsePick;
+  }
+
+  await animateRace(winner);
+  await sleep(400);
+
+  const horse = HORSES[winner];
+  const factor = horseOdds(horse);
+
+  if (state.horsePick === winner) {
+    const payout = Math.round(bet * factor);
+    payWin(payout);
+    ui.horseResult.textContent = t("horses.winMsg", {
+      horse: horseName(winner),
+      net: format.format(payout - bet),
+    });
+    ui.horseResult.className = "result win";
+    toast(t("toast.win", { amount: format.format(payout - bet) }));
+  } else {
+    ui.horseResult.textContent = t("horses.lossMsg", {
+      horse: horseName(winner),
+      bet: format.format(bet),
+    });
+    ui.horseResult.className = "result loss";
+  }
+
+  raceRunning = false;
+  ui.horseTrack.querySelectorAll(".runner").forEach((runner) => {
+    runner.style.left = "34%";
+  });
+
+  renderWallet();
+  renderStats();
+  saveState();
+  renderHorses();
+}
+
+function resetTables() {
+  blackjack.active = false;
+  blackjack.deck = [];
+  blackjack.player = [];
+  blackjack.dealer = [];
+  blackjack.bet = 0;
+
+  poker.deck = [];
+  poker.hand = [];
+  poker.held = [];
+  poker.phase = "idle";
+
+  raceRunning = false;
+  ui.horseTrack.querySelectorAll(".runner").forEach((runner) => {
+    runner.style.left = "34%";
+  });
+
+  setBlackjackMessage(t("blackjack.ready"));
+  ui.pokerResult.textContent = t("poker.ready");
+  ui.pokerResult.className = "result";
+  ui.horseResult.textContent = t("horses.pick");
+  ui.horseResult.className = "result";
+}
+
 /* ---------- Statistik ---------- */
 
 function renderStats() {
   const net = state.won - state.wagered;
+  const chips = t("unit.chips");
   const cards = [
-    { label: "Guthaben", value: `${format.format(state.balance)} Chips` },
-    { label: "Runden", value: format.format(state.rounds) },
-    { label: "Gesetzt", value: `${format.format(state.wagered)} Chips` },
-    { label: "Gewonnen", value: `${format.format(state.won)} Chips` },
+    { label: t("stats.balance"), value: `${format.format(state.balance)} ${chips}` },
+    { label: t("stats.rounds"), value: format.format(state.rounds) },
+    { label: t("stats.wagered"), value: `${format.format(state.wagered)} ${chips}` },
+    { label: t("stats.won"), value: `${format.format(state.won)} ${chips}` },
     {
-      label: "Bilanz",
-      value: `${net >= 0 ? "+" : "−"}${format.format(Math.abs(net))} Chips`,
+      label: t("stats.net"),
+      value: `${net >= 0 ? "+" : "−"}${format.format(Math.abs(net))} ${chips}`,
       tone: net > 0 ? "plus" : net < 0 ? "minus" : "",
     },
-    { label: "Größter Einzelgewinn", value: `${format.format(state.biggestWin)} Chips` },
+    { label: t("stats.biggest"), value: `${format.format(state.biggestWin)} ${chips}` },
   ];
 
   ui.statsGrid.replaceChildren(
@@ -500,6 +1427,59 @@ function renderStats() {
   renderWallet();
 }
 
+/* ---------- Ruhiges Scrollen ---------- */
+
+let scrollRun = 0;
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
+ * Scrollt gedämpft ans Ziel, statt hart zu springen.
+ * Gibt ein Promise zurück, das nach dem letzten Bild aufgelöst wird.
+ */
+function gentleScrollTo(targetY, duration = 900) {
+  const root = document.documentElement;
+  const startY = window.scrollY;
+  const maxY = Math.max(0, root.scrollHeight - window.innerHeight);
+  const endY = Math.max(0, Math.min(targetY, maxY));
+  const distance = endY - startY;
+
+  if (prefersReducedMotion() || Math.abs(distance) < 2) {
+    window.scrollTo(0, endY);
+    return Promise.resolve();
+  }
+
+  const run = ++scrollRun;
+  const previousBehavior = root.style.scrollBehavior;
+  root.style.scrollBehavior = "auto";
+
+  return new Promise((resolve) => {
+    const start = performance.now();
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    const step = (now) => {
+      if (run !== scrollRun) {
+        resolve();
+        return;
+      }
+
+      const progress = Math.min(1, (now - start) / duration);
+      window.scrollTo(0, startY + distance * ease(progress));
+
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        root.style.scrollBehavior = previousBehavior;
+        resolve();
+      }
+    };
+
+    requestAnimationFrame(step);
+  });
+}
+
 /* ---------- Startbildschirm ---------- */
 
 let introTimer = null;
@@ -508,6 +1488,8 @@ function startGame() {
   if (ui.intro.hidden || ui.intro.classList.contains("is-hidden")) return;
   ui.intro.classList.add("is-hidden");
   document.body.classList.remove("no-scroll");
+  document.body.classList.remove("intro-open");
+  setCheatDrawerOpen(false);
   clearTimeout(introTimer);
   introTimer = setTimeout(() => {
     ui.intro.hidden = true;
@@ -522,17 +1504,200 @@ function showIntro() {
   void ui.intro.offsetWidth; // Einblend-Übergang neu starten
   ui.intro.classList.remove("is-hidden");
   document.body.classList.add("no-scroll");
+  document.body.classList.add("intro-open");
+  setCheatDrawerOpen(false);
   ui.introStart.focus({ preventScroll: true });
 }
 
 function initIntro() {
   if (!ui.intro || ui.intro.hidden) return;
   document.body.classList.add("no-scroll");
+  document.body.classList.add("intro-open");
   ui.introStart.addEventListener("click", startGame);
   ui.brand.addEventListener("click", (event) => {
     event.preventDefault();
-    window.scrollTo({ top: 0, behavior: "auto" });
-    showIntro();
+    // Erst ruhig nach oben gleiten, dann den Startbildschirm einblenden.
+    gentleScrollTo(0).then(showIntro);
+  });
+}
+
+/* ---------- Cheat-Codes ---------- */
+
+const LUCK_DURATION = 2 * 60 * 1000;
+const LUCK_CHANCE = 0.75;
+
+const CHEAT_CODES = new Map([
+  ["geld", { kind: "chips", amount: 1000, labelKey: "cheat.codes.geld" }],
+  ["reich", { kind: "chips", amount: 10000, labelKey: "cheat.codes.reich" }],
+  ["alles", { kind: "chips", amount: 100000, labelKey: "cheat.codes.alles" }],
+  ["null", { kind: "zero", labelKey: "cheat.codes.null" }],
+  ["luckyme", { kind: "luck", labelKey: "cheat.codes.luck" }],
+  // Geheim: taucht nicht in der Liste auf.
+  ["dealer", { kind: "unlock", labelKey: "cheat.codes.dealer", secret: true }],
+  ["thehostsnameismax", { kind: "infinite", labelKey: "cheat.codes.max", secret: true }],
+]);
+
+function luckActive() {
+  return Number(state.luckUntil) > Date.now();
+}
+
+function formatClock(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+function renderLuck() {
+  if (!ui.luckBadge) return;
+  const remaining = Number(state.luckUntil) - Date.now();
+  ui.luckBadge.hidden = remaining <= 0;
+  if (remaining > 0) ui.luckTime.textContent = formatClock(remaining);
+}
+
+
+function showCheatFeedback(text, tone = "") {
+  for (const hint of [ui.cheatHint, ui.cheatDrawerHint]) {
+    hint.textContent = text;
+    hint.className = "cheat-hint" + (tone ? ` ${tone}` : "");
+  }
+}
+
+function redeemCheat(raw) {
+  const code = raw.trim().toLowerCase();
+
+  if (!code) {
+    showCheatFeedback(t("cheat.empty"), "err");
+    return false;
+  }
+
+  const cheat = CHEAT_CODES.get(code);
+  if (!cheat) {
+    showCheatFeedback(t("cheat.unknown", { code: raw.trim() }), "err");
+    return false;
+  }
+
+  const label = t(cheat.labelKey);
+
+  if (cheat.kind === "chips") {
+    state.balance += cheat.amount;
+    showCheatFeedback(t("cheat.redeemed", { label }), "ok");
+    toast(t("cheat.credited", { label }));
+  } else if (cheat.kind === "zero") {
+    state.balance = 0;
+    showCheatFeedback(t("cheat.zeroDone"), "ok");
+    toast(t("cheat.zeroToast"));
+  } else if (cheat.kind === "infinite") {
+    state.balance = Number.POSITIVE_INFINITY;
+    showCheatFeedback(t("cheat.maxDone"), "ok");
+    toast(t("cheat.maxToast"));
+  } else if (cheat.kind === "luck") {
+    state.luckUntil = Date.now() + LUCK_DURATION;
+    showCheatFeedback(t("cheat.luckDone"), "ok");
+    toast(t("cheat.luckToast"));
+    renderLuck();
+  } else if (cheat.kind === "unlock") {
+    showCheatFeedback(t("dealer.unlocked"), "ok");
+    unlockDealer();
+  }
+
+  saveState();
+  renderWallet();
+  renderStats();
+  ui.cheatInput.value = "";
+  ui.cheatDrawerInput.value = "";
+  return true;
+}
+
+/* ---------- Cheat-Codes ---------- */
+
+function buildCheatItems() {
+  return Array.from(CHEAT_CODES)
+    .filter(([, cheat]) => !cheat.secret)
+    .map(([code, cheat]) => {
+      const li = document.createElement("li");
+      const key = document.createElement("code");
+      key.textContent = code.toUpperCase();
+      const effect = document.createElement("span");
+      effect.textContent = t(cheat.labelKey);
+      li.append(key, effect);
+      return li;
+    });
+}
+
+function renderCheatList() {
+  ui.cheatDrawerList.replaceChildren(...buildCheatItems());
+}
+
+/* ---------- Cheat-Leiste oben auf der Spielseite ---------- */
+
+function setCheatDrawerOpen(open) {
+  ui.cheatDrawer.classList.toggle("is-open", open);
+  ui.cheatDrawerToggle.setAttribute("aria-expanded", String(open));
+  ui.cheatDrawerToggle.setAttribute(
+    "aria-label",
+    open ? t("cheat.close") : t("cheat.open"),
+  );
+  ui.cheatDrawerPanel.setAttribute("aria-hidden", String(!open));
+  ui.cheatDrawerPanel.inert = !open;
+}
+
+let drawerDrag = null;
+
+function bindCheatDrawer() {
+  setCheatDrawerOpen(false);
+
+  ui.cheatDrawerToggle.addEventListener("pointerdown", (event) => {
+    drawerDrag = { y: event.clientY, moved: false };
+    try {
+      ui.cheatDrawerToggle.setPointerCapture(event.pointerId);
+    } catch {
+      /* Ohne Pointer-Capture funktioniert das Ziehen nur über dem Griff. */
+    }
+  });
+
+  ui.cheatDrawerToggle.addEventListener("pointermove", (event) => {
+    if (!drawerDrag) return;
+    if (Math.abs(event.clientY - drawerDrag.y) > 10) drawerDrag.moved = true;
+  });
+
+  ui.cheatDrawerToggle.addEventListener("pointerup", (event) => {
+    if (!drawerDrag) return;
+    const dy = event.clientY - drawerDrag.y;
+    const dragged = drawerDrag.moved;
+    drawerDrag = null;
+
+    if (!dragged) {
+      setCheatDrawerOpen(!ui.cheatDrawer.classList.contains("is-open"));
+      return;
+    }
+
+    // Nach unten ziehen öffnet, nach oben ziehen schließt.
+    setCheatDrawerOpen(dy > 0);
+  });
+
+  ui.cheatDrawerToggle.addEventListener("pointercancel", () => {
+    drawerDrag = null;
+  });
+
+  ui.cheatDrawerToggle.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.code === "Space") {
+      event.preventDefault();
+      setCheatDrawerOpen(!ui.cheatDrawer.classList.contains("is-open"));
+    }
+  });
+
+  ui.cheatDrawerForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    redeemCheat(ui.cheatDrawerInput.value);
+  });
+
+  // Klick daneben schließt die Leiste.
+  document.addEventListener("click", (event) => {
+    if (!ui.cheatDrawer.classList.contains("is-open")) return;
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    if (target && target.closest("#cheat-drawer")) return;
+    setCheatDrawerOpen(false);
   });
 }
 
@@ -540,28 +1705,32 @@ function initIntro() {
 
 function topUp() {
   if (state.balance >= TOPUP_LIMIT) {
-    toast(`Nachfüllen geht erst unter ${TOPUP_LIMIT} Chips.`);
+    toast(t("topup.limit", { limit: TOPUP_LIMIT }));
     return;
   }
   state.balance += TOPUP_AMOUNT;
-  toast(`+${format.format(TOPUP_AMOUNT)} Chips. Bitte nicht für bare Münze nehmen.`);
+  toast(t("topup.done", { amount: format.format(TOPUP_AMOUNT) }));
   renderWallet();
   renderStats();
   saveState();
 }
 
 function resetAll() {
-  if (!window.confirm("Guthaben und Statistik auf den Startwert zurücksetzen?")) return;
+  if (!window.confirm(t("reset.confirm"))) return;
   state = { ...defaultState(), recent: [] };
   saveState();
-  ui.slotResult.textContent = "Bereit. Einsatz wählen, dann drehen.";
+  ui.slotResult.textContent = t("slots.ready");
   ui.slotResult.className = "result";
   ui.rouletteResult.className = "ball";
   ui.rouletteResult.textContent = "–";
-  ui.betSummary.textContent = "Wähle ein Feld für deine Wette.";
-  ui.slotSpin.disabled = false;
+  ui.betSummary.textContent = t("roulette.choose");
+  resetTables();
+  // Der Dealer-Raum hat keinen Tab mehr – nach dem Reset zurück zu den Slots.
+  if (ui.dealerPanel.classList.contains("is-active")) showPanel("slots");
+  ui.dealerResult.textContent = t("dealer.ready");
+  ui.dealerResult.className = "result";
   renderAll();
-  toast("Alles zurückgesetzt. Frisches Spielgeld.");
+  toast(t("reset.done"));
 }
 
 /* ---------- Start ---------- */
@@ -573,9 +1742,59 @@ function renderAll() {
   renderRouletteBets();
   renderBetSelection();
   renderRecent();
+  renderBlackjack();
+  renderPoker();
+  renderPokerPaytable();
+  renderHorses();
+  renderDealerBets();
+  renderDealerPaytable();
+  renderCheatList();
   renderStats();
-  ui.slotSpin.disabled = state.balance < state.slotBet;
+  renderLuck();
 }
+
+/* ---------- Sprache wechseln ---------- */
+
+function relocalize() {
+  applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+
+  const idle =
+    !slotsBusy &&
+    !dealerBusy &&
+    !rouletteBusy &&
+    !raceRunning &&
+    !blackjack.active &&
+    poker.phase !== "holding";
+
+  if (idle) {
+    buildRouletteTable();
+    buildTrack();
+    resetTables();
+    ui.slotResult.textContent = t("slots.ready");
+    ui.slotResult.className = "result";
+    ui.rouletteResult.className = "ball";
+    ui.rouletteResult.textContent = "–";
+    renderAll();
+  } else {
+    // Mitten in einer Runde nur Beschriftungen tauschen, nicht die Runde anfassen.
+    buildRouletteTable();
+    renderSlotBets();
+    renderPaytable();
+    renderRouletteBets();
+    renderBetSelection();
+    renderPokerPaytable();
+    renderDealerBets();
+    renderDealerPaytable();
+    renderHorses();
+    renderWallet();
+    renderStats();
+  }
+
+  setCheatDrawerOpen(ui.cheatDrawer.classList.contains("is-open"));
+  renderLuck();
+}
+
+window.onLanguageChange = relocalize;
 
 function init() {
   initTheme();
@@ -586,21 +1805,66 @@ function init() {
   });
 
   buildRouletteTable();
+  buildTrack();
 
   ui.slotSpin.addEventListener("click", spinSlots);
   ui.rouletteSpin.addEventListener("click", spinRoulette);
+  ui.bjDeal.addEventListener("click", dealBlackjack);
+  ui.bjHit.addEventListener("click", hitBlackjack);
+  ui.bjStand.addEventListener("click", standBlackjack);
+  ui.pokerDeal.addEventListener("click", dealPoker);
+  ui.pokerDraw.addEventListener("click", drawPoker);
+  ui.horseStart.addEventListener("click", startHorseRace);
+  ui.dealerSpin.addEventListener("click", spinDealer);
   ui.topup.addEventListener("click", topUp);
   ui.reset.addEventListener("click", resetAll);
 
+  ui.cheatForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    redeemCheat(ui.cheatInput.value);
+  });
+
+  bindCheatDrawer();
+  renderCheatList();
+  renderLuck();
+  setInterval(renderLuck, 1000);
+
   document.addEventListener("keydown", (event) => {
-    // Solange der Startbildschirm offen ist, startet jede dieser Tasten das Spiel.
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    const inCheatForm = target ? target.closest("#cheat-form") !== null : false;
+    const inDrawer = target ? target.closest("#cheat-drawer") !== null : false;
+    const typing =
+      target !== null &&
+      (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+
+    // Solange der Startbildschirm offen ist, startet jede dieser Tasten das Spiel –
+    // außer man tippt gerade einen Cheat-Code.
     if (!ui.intro.hidden) {
+      if (typing || inCheatForm) {
+        if (event.key === "Escape" && target) target.blur();
+        return;
+      }
+
+      // Die Sprachwahl bedient sich selbst (Tastatur und Klick).
+      if (target !== null && target.closest(".lang-switch") !== null) return;
+
       if (event.key === "Enter" || event.code === "Space" || event.key === "Escape") {
         event.preventDefault();
         startGame();
       }
       return;
     }
+
+    // Escape schließt die obere Cheat-Leiste.
+    if (event.key === "Escape" && ui.cheatDrawer.classList.contains("is-open")) {
+      event.preventDefault();
+      setCheatDrawerOpen(false);
+      ui.cheatDrawerToggle.focus();
+      return;
+    }
+
+    // Tippen und Bedienen der Leiste löst keinen Dreh aus.
+    if (typing || inDrawer) return;
 
     if (event.code !== "Space") return;
     if (document.activeElement instanceof HTMLElement && document.activeElement.tagName === "BUTTON") return;
