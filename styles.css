@@ -19,6 +19,9 @@
   --bg-glow-a: #143326;
   --bg-glow-b: #2a1f0c;
   --glow-opacity: 0.35;
+  --intro-light-a: #1f7a52;
+  --intro-light-b: #8a5f12;
+  --intro-light-opacity: 0.45;
   --topbar-bg: rgba(7, 10, 9, 0.82);
   --card-bg: rgba(255, 255, 255, 0.02);
   --bet-bg: rgba(255, 255, 255, 0.03);
@@ -53,6 +56,9 @@
   --bg-glow-a: #cfe0cf;
   --bg-glow-b: #f0dfb4;
   --glow-opacity: 0.32;
+  --intro-light-a: #b9dcc4;
+  --intro-light-b: #f2dfb0;
+  --intro-light-opacity: 0.62;
   --topbar-bg: rgba(250, 246, 237, 0.88);
   --card-bg: rgba(28, 33, 29, 0.03);
   --bet-bg: rgba(28, 33, 29, 0.04);
@@ -637,7 +643,46 @@ body.no-scroll { overflow: hidden; }
 /* display:flex oben würde das hidden-Attribut sonst aushebeln. */
 .intro[hidden] { display: none; }
 
+/* Lichtflecken im Thema-Grün und -Gold; game.js verschiebt sie per --lx/--ly. */
+.intro-lights {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.intro-light {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: var(--intro-light-opacity);
+  /* folgt gedämpft, damit das Licht weich nachzieht statt zu zucken */
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.intro-light-green {
+  width: clamp(280px, 42vw, 560px);
+  aspect-ratio: 1;
+  top: -6%;
+  left: -4%;
+  background: var(--intro-light-a);
+  transform: translate3d(calc(var(--lx, 0) * 38px), calc(var(--ly, 0) * 30px), 0);
+}
+
+.intro-light-gold {
+  width: clamp(260px, 38vw, 500px);
+  aspect-ratio: 1;
+  right: -2%;
+  bottom: -8%;
+  background: var(--intro-light-b);
+  transform: translate3d(calc(var(--lx, 0) * -32px), calc(var(--ly, 0) * -26px), 0);
+}
+
 .intro-inner {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;

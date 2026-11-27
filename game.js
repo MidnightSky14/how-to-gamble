@@ -1509,10 +1509,49 @@ function showIntro() {
   ui.introStart.focus({ preventScroll: true });
 }
 
+/**
+ * Das grüne und das goldene Licht auf dem Startbildschirm ziehen ein Stück mit
+ * dem Mauszeiger mit. Ohne Maus oder bei reduzierter Bewegung bleibt alles ruhig.
+ */
+function initIntroLights() {
+  if (!ui.intro) return;
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (!finePointer.matches || reduced.matches) return;
+
+  let frame = 0;
+  let x = 0;
+  let y = 0;
+
+  const apply = () => {
+    frame = 0;
+    ui.intro.style.setProperty("--lx", x.toFixed(3));
+    ui.intro.style.setProperty("--ly", y.toFixed(3));
+  };
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(apply);
+  };
+
+  ui.intro.addEventListener("pointermove", (event) => {
+    const rect = ui.intro.getBoundingClientRect();
+    // -1 … 1, gemessen von der Mitte des Bildschirms aus
+    x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+    y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+    schedule();
+  });
+
+  ui.intro.addEventListener("pointerleave", () => {
+    x = 0;
+    y = 0;
+    schedule();
+  });
+}
+
 function initIntro() {
   if (!ui.intro || ui.intro.hidden) return;
   document.body.classList.add("no-scroll");
   document.body.classList.add("intro-open");
+  initIntroLights();
   ui.introStart.addEventListener("click", startGame);
   ui.brand.addEventListener("click", (event) => {
     event.preventDefault();
