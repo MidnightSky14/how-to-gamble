@@ -24,7 +24,7 @@ das Spiel läuft also auch unter `https://<name>.github.io/<repo>/`.
 
 | Spiel | Auszahlungsquote | Besonderheit |
 |---|---|---|
-| Slots | 83,3 % | Jackpot `7 7 7` zahlt 25×, Chance **1 : 108** |
+| Slots | 87,5 % | Jackpot `7 7 7` zahlt 25×, Chance **1 : 108**; zwei gleiche zahlen 1,1× |
 | Roulette | 97,3 % | 37 Fächer, einfache Chancen 2×, einzelne Zahl 36× |
 | Blackjack | – | Bank zieht bis 17, Blackjack zahlt 3:2 |
 | Poker (Five Card Draw) | – | Ab einem Paar Buben gibt es den Einsatz zurück |

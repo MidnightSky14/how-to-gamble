@@ -56,16 +56,16 @@ const TRANSLATIONS = {
 
     "slots.title": "Glückswalze",
     "slots.desc":
-      "Drei gleiche Symbole zahlen aus. Zwei gleiche geben deinen Einsatz zurück. Alles andere ist weg.",
+      "Drei gleiche Symbole zahlen aus. Zwei gleiche bringen 1,1× – ein kleiner Gewinn. Alles andere ist weg.",
     "slots.spin": "Drehen",
     "slots.ready": "Bereit. Einsatz wählen, dann drehen.",
     "slots.spinning": "Die Walzen drehen …",
     "slots.triple": "Dreimal {symbol} – {payout} Chips zurück! (+{net})",
-    "slots.pairMsg": "Zwei gleiche – Einsatz zurück ({payout} Chips).",
+    "slots.pairMsg": "Zwei gleiche – {payout} Chips (1,1×).",
     "slots.loss": "Nichts. −{amount} Chips.",
     "paytable.title": "Auszahlung pro Einsatz",
     "slots.pair": "zwei gleiche",
-    "slots.pairValue": "1× (Einsatz zurück)",
+    "slots.pairValue": "1,1× (kleiner Gewinn)",
 
     "roulette.title": "Roulette",
     "roulette.desc":
@@ -195,7 +195,7 @@ const TRANSLATIONS = {
       "Jeder Dreh kostet deinen Einsatz – sofort, unwiderruflich. Erst danach entscheidet der Zufall, ob etwas zurückkommt.",
     "howto.2.title": "Die Quoten sind offen",
     "howto.2.body":
-      "Die Slots zahlen im Schnitt rund 83 % der Einsätze aus, Roulette rund 97,3 %. Der Rest bleibt bei der Bank.",
+      "Die Slots zahlen im Schnitt rund 87,5 % der Einsätze aus, Roulette rund 97,3 %. Der Rest bleibt bei der Bank.",
     "howto.3.title": "Mehr Drehen hilft nicht",
     "howto.3.body":
       "Jeder Dreh ist unabhängig. Es gibt keinen heißen Automaten und keine Zahl, die „fällig“ ist – auch wenn es sich so anfühlt.",
@@ -286,16 +286,16 @@ const TRANSLATIONS = {
 
     "slots.title": "Lucky Reels",
     "slots.desc":
-      "Three matching symbols pay out. Two matching symbols return your bet. Everything else is gone.",
+      "Three matching symbols pay out. Two matching symbols bring 1.1× – a small win. Everything else is gone.",
     "slots.spin": "Spin",
     "slots.ready": "Ready. Pick a bet, then spin.",
     "slots.spinning": "The reels are spinning …",
     "slots.triple": "Three {symbol} – {payout} chips back! (+{net})",
-    "slots.pairMsg": "Two matching – bet back ({payout} chips).",
+    "slots.pairMsg": "Two matching – {payout} chips (1.1×).",
     "slots.loss": "Nothing. −{amount} chips.",
     "paytable.title": "Payout per bet",
     "slots.pair": "two matching",
-    "slots.pairValue": "1× (bet back)",
+    "slots.pairValue": "1.1× (small win)",
 
     "roulette.title": "Roulette",
     "roulette.desc":
@@ -425,7 +425,7 @@ const TRANSLATIONS = {
       "Every spin costs your bet – immediately, irrevocably. Only then does chance decide whether anything comes back.",
     "howto.2.title": "The odds are open",
     "howto.2.body":
-      "The slots pay out about 83 % of bets on average, roulette about 97.3 %. The rest stays with the house.",
+      "The slots pay out about 87.5 % of bets on average, roulette about 97.3 %. The rest stays with the house.",
     "howto.3.title": "Spinning more doesn't help",
     "howto.3.body":
       "Every spin is independent. There is no hot machine and no number that is \u201Cdue\u201D – even if it feels that way.",
@@ -516,16 +516,16 @@ const TRANSLATIONS = {
 
     "slots.title": "Rouleaux de la chance",
     "slots.desc":
-      "Trois symboles identiques paient. Deux symboles identiques te rendent ta mise. Tout le reste est perdu.",
+      "Trois symboles identiques paient. Deux symboles identiques rapportent 1,1× – un petit gain. Tout le reste est perdu.",
     "slots.spin": "Tourner",
     "slots.ready": "Prêt. Choisis une mise, puis tourne.",
     "slots.spinning": "Les rouleaux tournent …",
     "slots.triple": "Trois {symbol} – {payout} jetons rendus ! (+{net})",
-    "slots.pairMsg": "Deux identiques – mise rendue ({payout} jetons).",
+    "slots.pairMsg": "Deux identiques – {payout} jetons (1,1×).",
     "slots.loss": "Rien. −{amount} jetons.",
     "paytable.title": "Paiement par mise",
     "slots.pair": "deux identiques",
-    "slots.pairValue": "1× (mise rendue)",
+    "slots.pairValue": "1,1× (petit gain)",
 
     "roulette.title": "Roulette",
     "roulette.desc":
@@ -656,7 +656,7 @@ const TRANSLATIONS = {
       "Chaque tour coûte ta mise – tout de suite, sans retour. Ensuite seulement, le hasard décide si quelque chose revient.",
     "howto.2.title": "Les cotes sont affichées",
     "howto.2.body":
-      "Les machines paient en moyenne environ 83 % des mises, la roulette environ 97,3 %. Le reste va à la banque.",
+      "Les machines paient en moyenne environ 87,5 % des mises, la roulette environ 97,3 %. Le reste va à la banque.",
     "howto.3.title": "Tourner plus n'aide pas",
     "howto.3.body":
       "Chaque tour est indépendant. Il n'y a pas de machine chaude ni de numéro « en retard » – même si ça en a l'air.",
@@ -747,16 +747,16 @@ const TRANSLATIONS = {
 
     "slots.title": "Барабаны удачи",
     "slots.desc":
-      "Три одинаковых символа платят. Два одинаковых возвращают ставку. Всё остальное исчезает.",
+      "Три одинаковых символа платят. Два одинаковых дают 1,1× – небольшой выигрыш. Всё остальное исчезает.",
     "slots.spin": "Крутить",
     "slots.ready": "Готово. Выбери ставку и крути.",
     "slots.spinning": "Барабаны крутятся …",
     "slots.triple": "Три {symbol} – {payout} фишек возвращается! (+{net})",
-    "slots.pairMsg": "Два одинаковых – ставка возвращается ({payout} фишек).",
+    "slots.pairMsg": "Два одинаковых – {payout} фишек (1,1×).",
     "slots.loss": "Пусто. −{amount} фишек.",
     "paytable.title": "Выплата за ставку",
     "slots.pair": "два одинаковых",
-    "slots.pairValue": "1× (ставка возвращается)",
+    "slots.pairValue": "1,1× (небольшой выигрыш)",
 
     "roulette.title": "Рулетка",
     "roulette.desc":
@@ -886,7 +886,7 @@ const TRANSLATIONS = {
       "Каждый прокрут стоит ставки – сразу и безвозвратно. Только потом случай решает, вернётся ли что-то.",
     "howto.2.title": "Коэффициенты открыты",
     "howto.2.body":
-      "Автоматы в среднем возвращают около 83 % ставок, рулетка – около 97,3 %. Остальное забирает казино.",
+      "Автоматы в среднем возвращают около 87,5 % ставок, рулетка – около 97,3 %. Остальное забирает казино.",
     "howto.3.title": "Больше крутить не помогает",
     "howto.3.body":
       "Каждый прокрут независим. Нет ни «горячего» автомата, ни числа, которое «должно» выпасть – даже если кажется иначе.",

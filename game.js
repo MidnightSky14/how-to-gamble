@@ -16,12 +16,13 @@ const TOPUP_LIMIT = 10; // Nachfüllen erst, wenn weniger als das übrig ist
 
 const SLOT_SYMBOLS = ["7", "💎", "⭐", "🔔", "🍋", "🍒"];
 const SLOT_TRIPLE = { "7": 25, "💎": 20, "⭐": 10, "🔔": 5, "🍋": 3, "🍒": 2 };
-const SLOT_PAIR = 1; // Einsatz zurück
+const SLOT_PAIR = 1.1; // zwei gleiche: kleiner Gewinn
 
 // Jackpot: dreimal die 7. Natürlich passiert das in 1 von 216 Drehen.
 // Ein zusätzlicher Jackpot-Wurf (1 : 215) verdoppelt die Chance auf 1 : 108.
 // Die Auszahlung ist dafür von 50× auf 25× halbiert – die Auszahlungsquote
-// der Walze bleibt so bei 5/6, also 83,3 %.
+// der Walze bleibt so bei 5/6, also 83,3 %. Zwei gleiche zahlen 1,1× statt
+// 1× und heben die Quote auf 5/6 + 0,4167 · 0,1 ≈ 87,5 %.
 const SLOT_COMBOS = SLOT_SYMBOLS.length ** 3;
 const JACKPOT_UPGRADE_CHANCE = 1 / (SLOT_COMBOS - 1);
 const JACKPOT_CHANCE = 1 / SLOT_COMBOS + (1 - 1 / SLOT_COMBOS) * JACKPOT_UPGRADE_CHANCE;
@@ -350,7 +351,7 @@ let slotsBusy = false;
 function slotPayout(results, bet) {
   const [a, b, c] = results;
   if (a === b && b === c) return bet * (SLOT_TRIPLE[a] ?? 0);
-  if (a === b || b === c || a === c) return bet * SLOT_PAIR;
+  if (a === b || b === c || a === c) return Math.round(bet * SLOT_PAIR);
   return 0;
 }
 
@@ -459,9 +460,10 @@ async function spinSlots() {
   clearInterval(ticker);
 
   const payout = slotPayout(results, bet);
-  const [a] = results;
+  const [a, b, c] = results;
+  const triple = a === b && b === c;
 
-  if (payout > bet) {
+  if (triple) {
     payWin(payout);
     ui.slotResult.textContent = t("slots.triple", {
       symbol: a,
@@ -470,10 +472,14 @@ async function spinSlots() {
     });
     ui.slotResult.className = "result win";
     toast(t("toast.win", { amount: format.format(payout - bet) }));
-  } else if (payout === bet) {
+  } else if (payout > 0) {
     payWin(payout);
-    ui.slotResult.textContent = t("slots.pairMsg", { payout: format.format(payout) });
-    ui.slotResult.className = "result";
+    ui.slotResult.textContent = t("slots.pairMsg", {
+      payout: format.format(payout),
+      net: format.format(payout - bet),
+    });
+    ui.slotResult.className = "result win";
+    toast(t("toast.win", { amount: format.format(payout - bet) }));
   } else {
     ui.slotResult.textContent = t("slots.loss", { amount: format.format(bet) });
     ui.slotResult.className = "result loss";
