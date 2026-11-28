@@ -87,6 +87,26 @@ function formatOdds(value) {
   }).format(value);
 }
 
+// Schwierigkeitsgrad: skaliert jede Auszahlung. Erst mit dem Titel
+// „Ehrengamer“ einstellbar – vorher bleibt es bei „Normal“.
+const DIFFICULTY_LEVELS = [
+  { id: "easy", factor: 1.15, labelKey: "difficulty.easy" },
+  { id: "normal", factor: 1, labelKey: "difficulty.normal" },
+  { id: "hard", factor: 0.85, labelKey: "difficulty.hard" },
+];
+
+function difficultyFactor() {
+  const level = DIFFICULTY_LEVELS.find((item) => item.id === state.difficulty);
+  return level ? level.factor : 1;
+}
+
+function formatFactor(value) {
+  return new Intl.NumberFormat(langLocale(), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
 function defaultState() {
   return {
     balance: START_BALANCE,
@@ -99,6 +119,8 @@ function defaultState() {
     rrBet: 25,
     dealerBet: 100,
     dealerUnlocked: false,
+    honorTitle: false,
+    difficulty: "normal",
     pets: [],
     activePet: null,
     luckUntil: 0,
@@ -127,6 +149,8 @@ function loadState() {
     if (!Array.isArray(state.pets)) state.pets = [];
     state.pets = state.pets.filter((id) => PETS.some((pet) => pet.id === id));
     if (state.activePet && !state.pets.includes(state.activePet)) state.activePet = null;
+    if (!DIFFICULTY_LEVELS.some((level) => level.id === state.difficulty)) state.difficulty = "normal";
+    state.honorTitle = Boolean(state.honorTitle);
     return state;
   } catch {
     return defaultState();
@@ -232,6 +256,11 @@ const ui = {
   cheatDrawerList: $("cheat-drawer-list"),
   luckBadge: $("luck-badge"),
   luckTime: $("luck-time"),
+  honorBadge: $("honor-badge"),
+  honorBanner: $("honor-banner"),
+  difficulty: $("difficulty"),
+  difficultyOptions: $("difficulty-options"),
+  difficultyHint: $("difficulty-hint"),
   dealerPanel: $("panel-dealer"),
   dealerReels: Array.from(document.querySelectorAll(".dealer-reel")),
   dealerBets: $("dealer-bets"),
@@ -1460,7 +1489,16 @@ const RR_MULTIPLIERS = [1.1, 1.4, 1.9, 2.7, 5.5];
 
 // Die Trommel wird der Reihe nach abgefeuert; die Kugel sitzt in einem
 // zufälligen Fach. Ein neuer Druck beginnt immer mit einer neuen Trommel.
+// In drei von zehn Runden liegt sie schon im ersten Fach, damit der erste
+// Druck spürbar häufiger hochgeht; sonst verteilt sie sich gleichmäßig auf
+// die übrigen fünf Fächer.
+const RR_FIRST_CHAMBER_CHANCE = 0.3;
 const rr = { active: false, bet: 0, bullet: 0, pulls: 0, dead: false };
+
+function rollBullet() {
+  if (Math.random() < RR_FIRST_CHAMBER_CHANCE) return 0;
+  return 1 + randomInt(RR_CHAMBERS - 1);
+}
 
 function buildCylinder() {
   if (!ui.rrCylinder) return;
@@ -1539,7 +1577,7 @@ function pullTrigger() {
     if (!takeBet(state.rrBet)) return;
     rr.active = true;
     rr.bet = state.rrBet;
-    rr.bullet = randomInt(RR_CHAMBERS);
+    rr.bullet = rollBullet();
     rr.pulls = 0;
     rr.dead = false;
   }
@@ -1651,7 +1689,45 @@ function renderStats() {
     }),
   );
 
+  renderHonor();
+  renderDifficulty();
   renderWallet();
+}
+
+/* ---------- Titel und Schwierigkeit ---------- */
+
+function renderHonor() {
+  if (ui.honorBadge) ui.honorBadge.hidden = !state.honorTitle;
+  if (ui.honorBanner) ui.honorBanner.hidden = !state.honorTitle;
+}
+
+function renderDifficulty() {
+  if (!ui.difficulty) return;
+  ui.difficulty.hidden = !state.honorTitle;
+  if (!state.honorTitle) return;
+
+  ui.difficultyOptions.replaceChildren(
+    ...DIFFICULTY_LEVELS.map((level) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip" + (level.id === state.difficulty ? " is-active" : "");
+      button.textContent = t(level.labelKey);
+      button.setAttribute("aria-pressed", String(level.id === state.difficulty));
+      button.addEventListener("click", () => setDifficulty(level.id));
+      return button;
+    }),
+  );
+
+  ui.difficultyHint.textContent = t("difficulty.hint", { factor: formatFactor(difficultyFactor()) });
+}
+
+function setDifficulty(id) {
+  const level = DIFFICULTY_LEVELS.find((item) => item.id === id);
+  if (!level || !state.honorTitle || state.difficulty === id) return;
+  state.difficulty = id;
+  saveState();
+  renderStats();
+  toast(t("difficulty.changed", { level: t(level.labelKey), factor: formatFactor(level.factor) }));
 }
 
 /* ---------- Ruhiges Scrollen ---------- */
@@ -1815,10 +1891,11 @@ function petLuckBoost() {
   return pet && pet.type === "luck" ? pet.value : 0;
 }
 
-/** Gewinn-Boost des aktiven Pets auf eine Auszahlung anwenden. */
+/** Pet-Boost und Schwierigkeitsgrad auf eine Auszahlung anwenden. */
 function boostPayout(amount) {
   const boost = petWinBoost();
-  return boost > 0 ? Math.round(amount * (1 + boost)) : amount;
+  const boosted = boost > 0 ? amount * (1 + boost) : amount;
+  return Math.round(boosted * difficultyFactor());
 }
 
 /** Glück für zweite Chancen: Cheat-Code oder Pet – der bessere Wert zählt. */
@@ -2090,6 +2167,7 @@ const CHEAT_CODES = new Map([
   // Geheim: taucht nicht in der Liste auf.
   ["dealer", { kind: "unlock", labelKey: "cheat.codes.dealer", secret: true }],
   ["thehostsnameismax", { kind: "infinite", labelKey: "cheat.codes.max", secret: true }],
+  ["eastcoaster", { kind: "honor", labelKey: "cheat.codes.eastcoaster", secret: true }],
 ]);
 
 function luckActive() {
@@ -2151,6 +2229,10 @@ function redeemCheat(raw) {
     showCheatFeedback(t("cheat.luckDone"), "ok");
     toast(t("cheat.luckToast"));
     renderLuck();
+  } else if (cheat.kind === "honor") {
+    state.honorTitle = true;
+    showCheatFeedback(t("cheat.honorDone"), "ok");
+    toast(t("cheat.honorToast"));
   } else if (cheat.kind === "unlock") {
     showCheatFeedback(t("dealer.unlocked"), "ok");
     unlockDealer();
@@ -2272,7 +2354,9 @@ function topUp() {
 
 function resetAll() {
   if (!window.confirm(t("reset.confirm"))) return;
-  state = { ...defaultState(), recent: [] };
+  // Titel und Schwierigkeit sind Freischaltungen und überleben den Reset.
+  const { honorTitle, difficulty } = state;
+  state = { ...defaultState(), recent: [], honorTitle, difficulty };
   saveState();
   ui.slotResult.textContent = t("slots.ready");
   ui.slotResult.className = "result";

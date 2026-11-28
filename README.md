@@ -29,7 +29,7 @@ das Spiel läuft also auch unter `https://<name>.github.io/<repo>/`.
 | Blackjack | – | Bank zieht bis 17, Blackjack zahlt 3:2 |
 | Poker (Five Card Draw) | – | Ab einem Paar Buben gibt es den Einsatz zurück |
 | Pferderennen | 90 % | Feste Quoten, fünf Pferde mit unterschiedlicher Form |
-| Russisch Roulette | 90–95 % | Sechs Fächer, eine Kugel; jeder sichere Klick erhöht die Auszahlung |
+| Russisch Roulette | ~80 % | Sechs Fächer, eine Kugel; in 30 % der Runden liegt sie schon im ersten Fach, jeder sichere Klick erhöht die Auszahlung |
 
 Die Zahlen sind kein Zufall: Slots, Roulette und Pferderennen sind so gebaut, dass die Quote der Anzeige
 entspricht. Wer lange genug spielt, verliert – genau das ist der Punkt des Spiels.
@@ -54,7 +54,10 @@ Auf dem Startbildschirm oder in der Cheat-Leiste unten eingeben (Groß-/Kleinsch
 | `NULL` | Guthaben auf 0 |
 | `LUCKYME` | 75 % Glück für 2 Minuten |
 
-Es gibt außerdem zwei geheime Codes. Sie stehen bewusst nirgends – sonst wären sie nicht geheim.
+Es gibt außerdem drei geheime Codes. Sie stehen bewusst nirgends – sonst wären sie nicht geheim.
+Einer davon schaltet den Titel **Ehrengamer** frei: goldenes Banner über dem Inhalt, Abzeichen im
+Header und der Kasten „Schwierigkeitsgrad“ im Statistik-Tab – Leicht ×1,15, Normal ×1, Schwer ×0,85
+auf jede Auszahlung. Der Titel bleibt auch nach einem Reset.
 
 ## Sprachen
 

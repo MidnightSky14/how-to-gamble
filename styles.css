@@ -1812,3 +1812,143 @@ body.intro-open .cheat-drawer { display: none; }
   color: var(--gold);
   white-space: nowrap;
 }
+
+/* ---------- Titel und Schwierigkeit ---------- */
+
+.honor-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(233, 196, 106, 0.55);
+  background: rgba(233, 196, 106, 0.14);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.honor-badge[hidden] { display: none; }
+
+.difficulty {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.difficulty[hidden] { display: none; }
+
+.difficulty-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.difficulty-head h3 { margin: 0; font-size: 1rem; }
+
+.difficulty-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(233, 196, 106, 0.55);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.difficulty-hint { margin: 10px 0 0; color: var(--muted); font-size: 0.82rem; }
+
+/* Ehrengamer-Banner: erscheint nur mit freigeschaltetem Titel. */
+.honor-banner {
+  position: relative;
+  z-index: 1;
+  width: min(1100px, 100% - 32px);
+  margin: clamp(16px, 3vw, 26px) auto 0;
+}
+
+.honor-banner[hidden] { display: none; }
+
+.honor-banner-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 20px);
+  padding: clamp(14px, 2.4vw, 22px) clamp(16px, 3vw, 30px);
+  border: 1px solid rgba(233, 196, 106, 0.55);
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 160% at 0% 0%, rgba(233, 196, 106, 0.24), transparent 62%),
+    radial-gradient(120% 160% at 100% 100%, rgba(233, 196, 106, 0.16), transparent 60%),
+    linear-gradient(100deg, rgba(233, 196, 106, 0.14), rgba(233, 196, 106, 0.03) 45%, rgba(233, 196, 106, 0.12));
+  box-shadow:
+    0 22px 44px -30px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  animation: honor-banner-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.honor-banner-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.12) 50%, transparent 65%);
+}
+
+.honor-banner-medal {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(42px, 6vw, 56px);
+  height: clamp(42px, 6vw, 56px);
+  border-radius: 50%;
+  border: 1px solid rgba(233, 196, 106, 0.6);
+  background: rgba(233, 196, 106, 0.16);
+  font-size: clamp(1.3rem, 3.2vw, 1.75rem);
+}
+
+.honor-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.honor-banner-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.honor-banner-name {
+  font-size: clamp(1.45rem, 4.4vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-shadow: 0 2px 18px rgba(233, 196, 106, 0.35);
+}
+
+.honor-banner-note {
+  margin-top: 2px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+@keyframes honor-banner-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .honor-banner-inner { animation: none; }
+}

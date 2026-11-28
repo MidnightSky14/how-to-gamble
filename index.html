@@ -15,7 +15,7 @@
       }
     } catch (error) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=14.1" />
 </head>
 <body class="no-scroll">
   <div class="intro" id="intro">
@@ -112,6 +112,10 @@
       <span class="brand-text">How To Gamble</span>
     </a>
     <div class="topbar-right">
+      <div class="honor-badge" id="honor-badge" hidden aria-label="Titel: Ehrengamer" data-i18n-aria-label="honor.aria">
+        <span aria-hidden="true">🏅</span>
+        <span data-i18n="honor.title">Ehrengamer</span>
+      </div>
       <div class="luck-badge" id="luck-badge" hidden>
         <span aria-hidden="true">🍀</span>
         <span id="luck-time">2:00</span>
@@ -123,6 +127,23 @@
       </div>
     </div>
   </header>
+
+  <section
+    class="honor-banner"
+    id="honor-banner"
+    hidden
+    aria-label="Titel: Ehrengamer"
+    data-i18n-aria-label="honor.aria"
+  >
+    <div class="honor-banner-inner">
+      <span class="honor-banner-medal" aria-hidden="true">🏅</span>
+      <span class="honor-banner-copy">
+        <span class="honor-banner-kicker" data-i18n="honor.bannerKicker">Titel freigeschaltet</span>
+        <strong class="honor-banner-name" data-i18n="honor.title">Ehrengamer</strong>
+        <span class="honor-banner-note" data-i18n="honor.bannerNote">Schwierigkeitsgrad im Statistik-Tab einstellbar.</span>
+      </span>
+    </div>
+  </section>
 
   <main id="top">
     <section class="hero">
@@ -394,6 +415,15 @@
 
       <div class="stats" id="stats-grid"></div>
 
+      <section class="difficulty" id="difficulty" hidden aria-labelledby="difficulty-title">
+        <div class="difficulty-head">
+          <h3 id="difficulty-title" data-i18n="difficulty.title">Schwierigkeitsgrad</h3>
+          <span class="difficulty-tag" data-i18n="honor.title">Ehrengamer</span>
+        </div>
+        <div class="chips" id="difficulty-options"></div>
+        <p class="difficulty-hint" id="difficulty-hint"></p>
+      </section>
+
       <div class="panel-actions">
         <button class="btn btn-ghost" id="topup" data-i18n="stats.topup">Chips nachfüllen (+200)</button>
         <button class="btn btn-ghost btn-danger" id="reset" data-i18n="stats.reset">Alles zurücksetzen</button>
@@ -459,7 +489,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="i18n.js?v=14" defer></script>
-  <script src="game.js?v=14" defer></script>
+  <script src="i18n.js?v=14.1" defer></script>
+  <script src="game.js?v=14.1" defer></script>
 </body>
 </html>
