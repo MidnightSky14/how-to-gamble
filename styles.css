@@ -356,6 +356,13 @@ main {
 
 .chip:hover { border-color: var(--line-strong); }
 
+.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.chip:disabled:hover { border-color: var(--line); }
+
 .chip.is-active {
   color: var(--accent);
   border-color: var(--gold);
@@ -1331,7 +1338,7 @@ body.intro-open .cheat-drawer { display: none; }
   min-width: 58px;
   margin-right: clamp(16px, 4vw, 48px);
   padding: 0 12px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid rgba(138, 138, 138, 0.5);
   border-top: none;
   border-radius: 0 0 12px 12px;
   background: var(--topbar-bg);
@@ -1346,29 +1353,10 @@ body.intro-open .cheat-drawer { display: none; }
   transition: color 0.16s, border-color 0.16s;
 }
 
-.cheat-drawer-handle:hover { color: var(--text); border-color: var(--gold); }
+.cheat-drawer-handle:hover { color: var(--text); border-color: rgba(138, 138, 138, 0.85); }
 .cheat-drawer-handle:active { cursor: grabbing; }
-.cheat-drawer-handle:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.cheat-drawer.is-open .cheat-drawer-handle { color: var(--accent); }
-.cheat-drawer-arrow {
-  font-size: 1.15rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--gold);
-  text-shadow: 0 0 12px rgba(233, 196, 106, 0.55);
-  transition: transform 0.3s ease;
-}
-
-.cheat-drawer.is-open .cheat-drawer-arrow { transform: rotate(180deg); }
-
-@keyframes cheat-arrow-pulse {
-  0%, 100% { text-shadow: 0 0 8px rgba(233, 196, 106, 0.35); }
-  50% { text-shadow: 0 0 20px rgba(233, 196, 106, 0.9); }
-}
-
-.cheat-drawer:not(.is-open) .cheat-drawer-arrow {
-  animation: cheat-arrow-pulse 3.4s ease-in-out infinite;
-}
+.cheat-drawer-handle:focus-visible { outline: 2px solid rgba(138, 138, 138, 0.9); outline-offset: 2px; }
+.cheat-drawer.is-open .cheat-drawer-handle { color: var(--text); border-color: rgba(138, 138, 138, 0.85); }
 
 .cheat--drawer { width: 100%; margin: 0 0 14px; }
 
@@ -1391,7 +1379,6 @@ body.intro-open .cheat-drawer { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .cheat-drawer { transition: none; }
-  .cheat-drawer:not(.is-open) .cheat-drawer-arrow { animation: none; }
 }
 
 /* ---------- Glücks-Badge in der Kopfzeile ---------- */
@@ -1850,17 +1837,6 @@ body.intro-open .cheat-drawer { display: none; }
 }
 
 .difficulty-head h3 { margin: 0; font-size: 1rem; }
-
-.difficulty-tag {
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(233, 196, 106, 0.55);
-  color: var(--accent);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
 
 .difficulty-hint { margin: 10px 0 0; color: var(--muted); font-size: 0.82rem; }
 

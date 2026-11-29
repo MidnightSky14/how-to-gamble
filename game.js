@@ -93,11 +93,15 @@ const DIFFICULTY_LEVELS = [
   { id: "easy", factor: 1.15, labelKey: "difficulty.easy" },
   { id: "normal", factor: 1, labelKey: "difficulty.normal" },
   { id: "hard", factor: 0.85, labelKey: "difficulty.hard" },
+  // Hyper gehört zum Titel „Ehrengamer“ – die anderen Stufen sind frei.
+  { id: "hyper", factor: 0.7, labelKey: "difficulty.hyper", requiresTitle: true },
 ];
 
 function difficultyFactor() {
   const level = DIFFICULTY_LEVELS.find((item) => item.id === state.difficulty);
-  return level ? level.factor : 1;
+  if (!level) return 1;
+  if (level.requiresTitle && !state.honorTitle) return 1;
+  return level.factor;
 }
 
 // Versionsverlauf im Statistik-Tab, neueste zuerst. Die Texte stehen in
@@ -106,7 +110,12 @@ const VERSION_HISTORY = [
   {
     version: "14.2",
     current: true,
-    itemKeys: ["changelog.v14_2.drop", "changelog.v14_2.history", "changelog.v14_2.titles"],
+    itemKeys: [
+      "changelog.v14_2.drop",
+      "changelog.v14_2.history",
+      "changelog.v14_2.titles",
+      "changelog.v14_2.hyper",
+    ],
   },
   {
     version: "14.1",
@@ -223,6 +232,8 @@ function loadState() {
     if (state.activePet && !state.pets.includes(state.activePet)) state.activePet = null;
     if (!DIFFICULTY_LEVELS.some((level) => level.id === state.difficulty)) state.difficulty = "normal";
     state.honorTitle = Boolean(state.honorTitle);
+    // Hyper gibt es nur mit dem Titel „Ehrengamer“.
+    if (state.difficulty === "hyper" && !state.honorTitle) state.difficulty = "normal";
     // Titel aus älteren Spielständen prüfen und die Anzeige absichern.
     if (!Array.isArray(state.titles)) state.titles = [];
     state.titles = state.titles.filter(
@@ -1930,22 +1941,34 @@ function setActiveTitle(id) {
 
 function renderDifficulty() {
   if (!ui.difficulty) return;
-  ui.difficulty.hidden = !state.honorTitle;
-  if (!state.honorTitle) return;
+  ui.difficulty.hidden = false;
 
   ui.difficultyOptions.replaceChildren(
     ...DIFFICULTY_LEVELS.map((level) => {
+      const locked = Boolean(level.requiresTitle) && !state.honorTitle;
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "chip" + (level.id === state.difficulty ? " is-active" : "");
-      button.textContent = t(level.labelKey);
+      button.className =
+        "chip" +
+        (level.id === state.difficulty ? " is-active" : "") +
+        (locked ? " is-locked" : "");
+      button.textContent = locked ? `🔒 ${t(level.labelKey)}` : t(level.labelKey);
+      button.disabled = locked;
       button.setAttribute("aria-pressed", String(level.id === state.difficulty));
+      if (locked) button.title = t("difficulty.hyperLocked");
       button.addEventListener("click", () => setDifficulty(level.id));
       return button;
     }),
   );
 
-  ui.difficultyHint.textContent = t("difficulty.hint", { factor: formatFactor(difficultyFactor()) });
+  ui.difficultyHint.textContent = state.honorTitle
+    ? t("difficulty.hint", { factor: formatFactor(difficultyFactor()) })
+    : t("difficulty.hintLocked", {
+        factor: formatFactor(difficultyFactor()),
+        extra: t("difficulty.hyperLocked"),
+      });
+
+  if (ui.honorDrop) ui.honorDrop.hidden = !state.honorTitle;
 }
 
 function renderChangelog() {
@@ -1992,7 +2015,7 @@ function dropHonorTitle() {
   if (!state.honorTitle) return;
   if (!window.confirm(t("honor.dropConfirm"))) return;
   state.honorTitle = false;
-  state.difficulty = "normal";
+  if (state.difficulty === "hyper") state.difficulty = "normal";
   if (state.activeTitle === "ehrengamer") state.activeTitle = null;
   saveState();
   renderStats();
@@ -2001,7 +2024,8 @@ function dropHonorTitle() {
 
 function setDifficulty(id) {
   const level = DIFFICULTY_LEVELS.find((item) => item.id === id);
-  if (!level || !state.honorTitle || state.difficulty === id) return;
+  if (!level || state.difficulty === id) return;
+  if (level.requiresTitle && !state.honorTitle) return;
   state.difficulty = id;
   saveState();
   renderStats();
@@ -2469,6 +2493,7 @@ function renderLuck() {
 
 function showCheatFeedback(text, tone = "") {
   for (const hint of [ui.cheatHint, ui.cheatDrawerHint]) {
+    if (!hint) continue;
     hint.textContent = text;
     hint.className = "cheat-hint" + (tone ? ` ${tone}` : "");
   }
