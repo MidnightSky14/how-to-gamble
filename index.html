@@ -15,7 +15,7 @@
       }
     } catch (error) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=14.1" />
+  <link rel="stylesheet" href="styles.css?v=14.2" />
 </head>
 <body class="no-scroll">
   <div class="intro" id="intro">
@@ -112,9 +112,9 @@
       <span class="brand-text">How To Gamble</span>
     </a>
     <div class="topbar-right">
-      <div class="honor-badge" id="honor-badge" hidden aria-label="Titel: Ehrengamer" data-i18n-aria-label="honor.aria">
-        <span aria-hidden="true">🏅</span>
-        <span data-i18n="honor.title">Ehrengamer</span>
+      <div class="honor-badge" id="honor-badge" hidden>
+        <span id="honor-badge-icon" aria-hidden="true">🏅</span>
+        <span id="honor-badge-name">Ehrengamer</span>
       </div>
       <div class="luck-badge" id="luck-badge" hidden>
         <span aria-hidden="true">🍀</span>
@@ -128,19 +128,13 @@
     </div>
   </header>
 
-  <section
-    class="honor-banner"
-    id="honor-banner"
-    hidden
-    aria-label="Titel: Ehrengamer"
-    data-i18n-aria-label="honor.aria"
-  >
+  <section class="honor-banner" id="honor-banner" hidden>
     <div class="honor-banner-inner">
-      <span class="honor-banner-medal" aria-hidden="true">🏅</span>
+      <span class="honor-banner-medal" id="honor-banner-icon" aria-hidden="true">🏅</span>
       <span class="honor-banner-copy">
-        <span class="honor-banner-kicker" data-i18n="honor.bannerKicker">Titel freigeschaltet</span>
-        <strong class="honor-banner-name" data-i18n="honor.title">Ehrengamer</strong>
-        <span class="honor-banner-note" data-i18n="honor.bannerNote">Schwierigkeitsgrad im Statistik-Tab einstellbar.</span>
+        <span class="honor-banner-kicker" data-i18n="title.activeKicker">Aktiver Titel</span>
+        <strong class="honor-banner-name" id="honor-banner-name">Ehrengamer</strong>
+        <span class="honor-banner-note" data-i18n="title.bannerNote">Wechseln im Reiter „Titel“.</span>
       </span>
     </div>
   </section>
@@ -163,6 +157,7 @@
       <button class="tab" data-panel="horses" role="tab" aria-selected="false" data-i18n="tabs.horses">🏇 Pferderennen</button>
       <button class="tab" data-panel="russisch" role="tab" aria-selected="false" data-i18n="tabs.rr">💀 Russisch Roulette</button>
       <button class="tab" data-panel="pets" role="tab" aria-selected="false" data-i18n="tabs.pets">🐾 Pets</button>
+      <button class="tab" data-panel="titles" role="tab" aria-selected="false" data-i18n="tabs.titles">🏅 Titel</button>
       <button class="tab" data-panel="stats" role="tab" aria-selected="false" data-i18n="tabs.stats">📊 Statistik</button>
     </div>
 
@@ -407,6 +402,21 @@
       </div>
     </section>
 
+    <section class="panel" id="panel-titles">
+      <div class="panel-head">
+        <h2 data-i18n="titles.title">Deine Titel</h2>
+        <p data-i18n="titles.desc">
+          Titel schaltest du über Guthaben und Siegesserien frei. Was du hier auswählst, steht im Header und im Banner.
+        </p>
+      </div>
+
+      <div class="titles" id="titles-grid"></div>
+
+      <p class="titles-note" data-i18n="titles.note">
+        Einmal freigeschaltet bleibt ein Titel erhalten, auch wenn das Guthaben wieder sinkt.
+      </p>
+    </section>
+
     <section class="panel" id="panel-stats">
       <div class="panel-head">
         <h2 data-i18n="stats.title">Deine Bilanz</h2>
@@ -422,12 +432,25 @@
         </div>
         <div class="chips" id="difficulty-options"></div>
         <p class="difficulty-hint" id="difficulty-hint"></p>
+        <div class="difficulty-actions">
+          <button class="btn btn-ghost btn-danger" id="honor-drop" type="button" data-i18n="honor.drop">
+            Titel ablegen
+          </button>
+        </div>
       </section>
 
       <div class="panel-actions">
         <button class="btn btn-ghost" id="topup" data-i18n="stats.topup">Chips nachfüllen (+200)</button>
         <button class="btn btn-ghost btn-danger" id="reset" data-i18n="stats.reset">Alles zurücksetzen</button>
       </div>
+
+      <section class="changelog" aria-labelledby="changelog-title">
+        <div class="changelog-head">
+          <h3 id="changelog-title" data-i18n="changelog.title">Versionsverlauf</h3>
+          <span class="changelog-note" data-i18n="changelog.note">Neueste zuerst</span>
+        </div>
+        <ol class="changelog-list" id="changelog-list"></ol>
+      </section>
     </section>
 
     <section class="howto">
@@ -489,7 +512,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="i18n.js?v=14.1" defer></script>
-  <script src="game.js?v=14.1" defer></script>
+  <script src="i18n.js?v=14.2" defer></script>
+  <script src="game.js?v=14.2" defer></script>
 </body>
 </html>

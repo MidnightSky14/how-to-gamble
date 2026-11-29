@@ -100,6 +100,74 @@ function difficultyFactor() {
   return level ? level.factor : 1;
 }
 
+// Versionsverlauf im Statistik-Tab, neueste zuerst. Die Texte stehen in
+// i18n.js, damit die Liste in allen vier Sprachen erscheint.
+const VERSION_HISTORY = [
+  {
+    version: "14.2",
+    current: true,
+    itemKeys: ["changelog.v14_2.drop", "changelog.v14_2.history", "changelog.v14_2.titles"],
+  },
+  {
+    version: "14.1",
+    itemKeys: ["changelog.v14_1.rr", "changelog.v14_1.honor", "changelog.v14_1.i18n"],
+  },
+];
+
+// Titel: einmal freigeschaltet, bleiben sie erhalten – auch wenn das
+// Guthaben wieder fällt. „Ehrengamer“ hängt weiter am geheimen Code.
+const TITLES = [
+  { id: "anfaenger", icon: "🌱", nameKey: "title.anfaenger", reqKey: "title.req.anfaenger" },
+  { id: "erfahrener", icon: "🎯", nameKey: "title.erfahrener", reqKey: "title.req.erfahrener" },
+  { id: "profi", icon: "💼", nameKey: "title.profi", reqKey: "title.req.profi" },
+  { id: "hustler", icon: "🕶️", nameKey: "title.hustler", reqKey: "title.req.hustler" },
+  { id: "gott", icon: "👑", nameKey: "title.gott", reqKey: "title.req.gott" },
+  { id: "ehrengamer", icon: "🏅", nameKey: "honor.title", reqKey: "title.req.ehrengamer" },
+];
+
+const STREAK_TITLES = ["erfahrener", "hustler"];
+
+function titleById(id) {
+  return TITLES.find((title) => title.id === id) || null;
+}
+
+function titleUnlocked(id) {
+  if (id === "ehrengamer") return Boolean(state.honorTitle);
+  return Array.isArray(state.titles) && state.titles.includes(id);
+}
+
+function titleRequirementMet(id) {
+  switch (id) {
+    case "anfaenger":
+      return state.balance >= 2000;
+    case "erfahrener":
+      return state.winStreak >= 10;
+    case "profi":
+      return state.balance >= 5000;
+    case "hustler":
+      return state.balance >= 5000 && state.winStreak >= 10;
+    case "gott":
+      return state.balance >= 10000;
+    default:
+      return false;
+  }
+}
+
+function checkTitleUnlocks() {
+  const fresh = TITLES.filter(
+    (title) =>
+      title.id !== "ehrengamer" &&
+      !state.titles.includes(title.id) &&
+      titleRequirementMet(title.id),
+  );
+  if (!fresh.length) return;
+  fresh.forEach((title) => state.titles.push(title.id));
+  saveState();
+  const message = t("title.unlocked", { titles: fresh.map((title) => t(title.nameKey)).join(", ") });
+  // Etwas später, damit der Gewinn-Toast der Runde nicht sofort überschrieben wird.
+  window.setTimeout(() => toast(message), 2400);
+}
+
 function formatFactor(value) {
   return new Intl.NumberFormat(langLocale(), {
     minimumFractionDigits: 1,
@@ -121,6 +189,10 @@ function defaultState() {
     dealerUnlocked: false,
     honorTitle: false,
     difficulty: "normal",
+    titles: [],
+    activeTitle: null,
+    winStreak: 0,
+    bestStreak: 0,
     pets: [],
     activePet: null,
     luckUntil: 0,
@@ -151,6 +223,21 @@ function loadState() {
     if (state.activePet && !state.pets.includes(state.activePet)) state.activePet = null;
     if (!DIFFICULTY_LEVELS.some((level) => level.id === state.difficulty)) state.difficulty = "normal";
     state.honorTitle = Boolean(state.honorTitle);
+    // Titel aus älteren Spielständen prüfen und die Anzeige absichern.
+    if (!Array.isArray(state.titles)) state.titles = [];
+    state.titles = state.titles.filter(
+      (id) => id !== "ehrengamer" && TITLES.some((title) => title.id === id),
+    );
+    // Hier steht `state` noch nicht zur Verfügung – deshalb direkt prüfen.
+    if (
+      state.activeTitle &&
+      ((state.activeTitle === "ehrengamer" && !state.honorTitle) ||
+        (state.activeTitle !== "ehrengamer" && !state.titles.includes(state.activeTitle)))
+    ) {
+      state.activeTitle = null;
+    }
+    state.winStreak = Number.isFinite(state.winStreak) ? Math.max(0, state.winStreak) : 0;
+    state.bestStreak = Number.isFinite(state.bestStreak) ? Math.max(0, state.bestStreak) : 0;
     return state;
   } catch {
     return defaultState();
@@ -257,10 +344,17 @@ const ui = {
   luckBadge: $("luck-badge"),
   luckTime: $("luck-time"),
   honorBadge: $("honor-badge"),
+  honorBadgeIcon: $("honor-badge-icon"),
+  honorBadgeName: $("honor-badge-name"),
   honorBanner: $("honor-banner"),
+  honorBannerIcon: $("honor-banner-icon"),
+  honorBannerName: $("honor-banner-name"),
+  titlesGrid: $("titles-grid"),
   difficulty: $("difficulty"),
   difficultyOptions: $("difficulty-options"),
   difficultyHint: $("difficulty-hint"),
+  honorDrop: $("honor-drop"),
+  changelog: $("changelog-list"),
   dealerPanel: $("panel-dealer"),
   dealerReels: Array.from(document.querySelectorAll(".dealer-reel")),
   dealerBets: $("dealer-bets"),
@@ -377,7 +471,26 @@ function takeBet(amount) {
   state.balance -= amount;
   state.wagered += amount;
   state.rounds += 1;
+  roundStake = amount;
   return true;
+}
+
+// Einsatz der laufenden Runde – daraus wird am Ende die Siegesserie gepflegt.
+let roundStake = 0;
+
+/**
+ * Schließt eine Runde ab: Gewinn ist alles, was mehr als den Einsatz
+ * zurückbringt. Ein Push (Einsatz zurück) bricht die Serie nicht.
+ */
+function noteRound(payout) {
+  const stake = roundStake;
+  roundStake = 0;
+  if (!stake) return;
+  if (payout > stake) state.winStreak += 1;
+  else if (payout < stake) state.winStreak = 0;
+  if (state.winStreak > state.bestStreak) state.bestStreak = state.winStreak;
+  saveState();
+  renderStats();
 }
 
 function payWin(amount) {
@@ -534,6 +647,7 @@ async function spinSlots() {
   clearInterval(ticker);
 
   const payout = boostPayout(slotPayout(results, bet));
+  noteRound(payout);
   const [a, b, c] = results;
   const triple = a === b && b === c;
 
@@ -677,6 +791,7 @@ async function spinDealer() {
   clearInterval(ticker);
 
   const payout = boostPayout(dealerPayout(results, bet));
+  noteRound(payout);
 
   if (payout > 0) {
     payWin(payout);
@@ -838,6 +953,7 @@ async function spinRoulette() {
 
   const won = selection.test(result);
   const payout = won ? boostPayout(bet * selection.multiplier) : 0;
+  noteRound(payout);
 
   if (payout > 0) {
     payWin(payout);
@@ -1111,6 +1227,7 @@ function resolveBlackjack() {
     tone = "loss";
   }
 
+  noteRound(payout);
   if (payout > 0) payWin(payout);
   if (payout > bet) toast(t("toast.win", { amount: format.format(payout - bet) }));
 
@@ -1269,10 +1386,12 @@ function drawPoker() {
 
   const result = evaluatePokerHand(poker.hand);
   const bet = poker.bet;
+  const payout =
+    result.multiplier > 1 ? boostPayout(bet * result.multiplier) : result.multiplier === 1 ? bet : 0;
+  noteRound(payout);
   renderPoker();
 
   if (result.multiplier > 1) {
-    const payout = boostPayout(bet * result.multiplier);
     payWin(payout);
     ui.pokerResult.textContent = t("poker.winMsg", {
       hand: t(result.labelKey),
@@ -1448,9 +1567,10 @@ async function startHorseRace() {
 
   const horse = HORSES[winner];
   const factor = horseOdds(horse);
+  const payout = state.horsePick === winner ? boostPayout(Math.round(bet * factor)) : 0;
+  noteRound(payout);
 
   if (state.horsePick === winner) {
-    const payout = boostPayout(Math.round(bet * factor));
     payWin(payout);
     ui.horseResult.textContent = t("horses.winMsg", {
       horse: horseName(winner),
@@ -1587,6 +1707,7 @@ function pullTrigger() {
   if (rr.pulls === rr.bullet + 1) {
     rr.active = false;
     rr.dead = true;
+    noteRound(0);
     ui.rrResult.textContent = t("rr.death", { bet: format.format(rr.bet) });
     ui.rrResult.className = "result loss";
     toast(t("rr.deathToast"));
@@ -1615,6 +1736,7 @@ function cashOutRr() {
   const net = payout - rr.bet;
   rr.active = false;
   rr.dead = false;
+  noteRound(payout);
   payWin(payout);
 
   ui.rrResult.textContent = t("rr.cashMsg", {
@@ -1659,6 +1781,7 @@ function resetTables() {
 /* ---------- Statistik ---------- */
 
 function renderStats() {
+  checkTitleUnlocks();
   const net = state.won - state.wagered;
   const chips = t("unit.chips");
   const cards = [
@@ -1672,6 +1795,7 @@ function renderStats() {
       tone: net > 0 ? "plus" : net < 0 ? "minus" : "",
     },
     { label: t("stats.biggest"), value: `${format.format(state.biggestWin)} ${chips}` },
+    { label: t("stats.streak"), value: format.format(state.winStreak) },
   ];
 
   ui.statsGrid.replaceChildren(
@@ -1691,14 +1815,117 @@ function renderStats() {
 
   renderHonor();
   renderDifficulty();
+  renderTitles();
+  renderChangelog();
   renderWallet();
 }
 
 /* ---------- Titel und Schwierigkeit ---------- */
 
+function activeTitle() {
+  if (!state.activeTitle) return null;
+  const title = titleById(state.activeTitle);
+  return title && titleUnlocked(title.id) ? title : null;
+}
+
 function renderHonor() {
-  if (ui.honorBadge) ui.honorBadge.hidden = !state.honorTitle;
-  if (ui.honorBanner) ui.honorBanner.hidden = !state.honorTitle;
+  const title = activeTitle();
+  const show = Boolean(title);
+  if (ui.honorBadge) ui.honorBadge.hidden = !show;
+  if (ui.honorBanner) ui.honorBanner.hidden = !show;
+  if (!show) return;
+
+  const name = t(title.nameKey);
+  if (ui.honorBadgeIcon) ui.honorBadgeIcon.textContent = title.icon;
+  if (ui.honorBadgeName) ui.honorBadgeName.textContent = name;
+  if (ui.honorBannerIcon) ui.honorBannerIcon.textContent = title.icon;
+  if (ui.honorBannerName) ui.honorBannerName.textContent = name;
+  if (ui.honorBadge) ui.honorBadge.setAttribute("aria-label", t("title.aria", { title: name }));
+  if (ui.honorBanner) ui.honorBanner.setAttribute("aria-label", t("title.aria", { title: name }));
+}
+
+function renderTitles() {
+  if (!ui.titlesGrid) return;
+
+  const cards = [];
+
+  const none = document.createElement("button");
+  none.type = "button";
+  none.className = "title-card title-card--none" + (state.activeTitle ? "" : " is-active");
+  none.setAttribute("aria-pressed", String(!state.activeTitle));
+  const noneIcon = document.createElement("span");
+  noneIcon.className = "title-icon";
+  noneIcon.textContent = "🚫";
+  noneIcon.setAttribute("aria-hidden", "true");
+  const noneCopy = document.createElement("span");
+  noneCopy.className = "title-copy";
+  const noneName = document.createElement("strong");
+  noneName.className = "title-name";
+  noneName.textContent = t("titles.none");
+  const noneState = document.createElement("span");
+  noneState.className = "title-state";
+  noneState.textContent = state.activeTitle ? t("titles.equip") : t("titles.active");
+  noneCopy.append(noneName, noneState);
+  none.append(noneIcon, noneCopy);
+  none.addEventListener("click", () => setActiveTitle(null));
+  cards.push(none);
+
+  for (const title of TITLES) {
+    const unlocked = titleUnlocked(title.id);
+    const isActive = state.activeTitle === title.id;
+
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className =
+      "title-card" +
+      (unlocked ? " is-unlocked" : " is-locked") +
+      (isActive ? " is-active" : "");
+    card.setAttribute("aria-pressed", String(isActive));
+    card.disabled = !unlocked;
+
+    const icon = document.createElement("span");
+    icon.className = "title-icon";
+    icon.textContent = unlocked ? title.icon : "🔒";
+    icon.setAttribute("aria-hidden", "true");
+
+    const copy = document.createElement("span");
+    copy.className = "title-copy";
+
+    const name = document.createElement("strong");
+    name.className = "title-name";
+    name.textContent = t(title.nameKey);
+
+    const req = document.createElement("span");
+    req.className = "title-req";
+    req.textContent = t(title.reqKey);
+
+    const status = document.createElement("span");
+    status.className = "title-state";
+    if (isActive) status.textContent = t("titles.active");
+    else if (unlocked) status.textContent = t("titles.equip");
+    else if (STREAK_TITLES.includes(title.id)) {
+      status.textContent = `${t("titles.locked")} · ${t("titles.progress", { n: state.winStreak })}`;
+    } else {
+      status.textContent = t("titles.locked");
+    }
+
+    copy.append(name, req, status);
+    card.append(icon, copy);
+    card.addEventListener("click", () => setActiveTitle(title.id));
+    cards.push(card);
+  }
+
+  ui.titlesGrid.replaceChildren(...cards);
+}
+
+function setActiveTitle(id) {
+  if (id && !titleUnlocked(id)) return;
+  if (state.activeTitle === id) return;
+  state.activeTitle = id;
+  saveState();
+  renderHonor();
+  renderTitles();
+  toast(id ? t("title.selected", { title: t(titleById(id).nameKey) }) : t("title.cleared"));
 }
 
 function renderDifficulty() {
@@ -1719,6 +1946,57 @@ function renderDifficulty() {
   );
 
   ui.difficultyHint.textContent = t("difficulty.hint", { factor: formatFactor(difficultyFactor()) });
+}
+
+function renderChangelog() {
+  if (!ui.changelog) return;
+
+  ui.changelog.replaceChildren(
+    ...VERSION_HISTORY.map((entry) => {
+      const item = document.createElement("li");
+      item.className = "changelog-entry" + (entry.current ? " is-current" : "");
+
+      const head = document.createElement("div");
+      head.className = "changelog-entry-head";
+
+      const version = document.createElement("span");
+      version.className = "changelog-version";
+      version.textContent = `v${entry.version}`;
+      head.append(version);
+
+      if (entry.current) {
+        const badge = document.createElement("span");
+        badge.className = "changelog-current";
+        badge.textContent = t("changelog.current");
+        head.append(badge);
+      }
+
+      const list = document.createElement("ul");
+      list.className = "changelog-items";
+      list.append(
+        ...entry.itemKeys.map((key) => {
+          const point = document.createElement("li");
+          point.textContent = t(key);
+          return point;
+        }),
+      );
+
+      item.append(head, list);
+      return item;
+    }),
+  );
+}
+
+/** Legt den Titel ab – Banner, Abzeichen und Schwierigkeit verschwinden. */
+function dropHonorTitle() {
+  if (!state.honorTitle) return;
+  if (!window.confirm(t("honor.dropConfirm"))) return;
+  state.honorTitle = false;
+  state.difficulty = "normal";
+  if (state.activeTitle === "ehrengamer") state.activeTitle = null;
+  saveState();
+  renderStats();
+  toast(t("honor.dropped"));
 }
 
 function setDifficulty(id) {
@@ -2231,6 +2509,8 @@ function redeemCheat(raw) {
     renderLuck();
   } else if (cheat.kind === "honor") {
     state.honorTitle = true;
+    // Ohne aktiven Titel direkt anzeigen – wie vor der Titelauswahl.
+    if (!state.activeTitle) state.activeTitle = "ehrengamer";
     showCheatFeedback(t("cheat.honorDone"), "ok");
     toast(t("cheat.honorToast"));
   } else if (cheat.kind === "unlock") {
@@ -2355,8 +2635,8 @@ function topUp() {
 function resetAll() {
   if (!window.confirm(t("reset.confirm"))) return;
   // Titel und Schwierigkeit sind Freischaltungen und überleben den Reset.
-  const { honorTitle, difficulty } = state;
-  state = { ...defaultState(), recent: [], honorTitle, difficulty };
+  const { honorTitle, difficulty, titles, activeTitle } = state;
+  state = { ...defaultState(), recent: [], honorTitle, difficulty, titles, activeTitle };
   saveState();
   ui.slotResult.textContent = t("slots.ready");
   ui.slotResult.className = "result";
@@ -2470,6 +2750,7 @@ function init() {
   ui.dealerSpin.addEventListener("click", spinDealer);
   ui.topup.addEventListener("click", topUp);
   ui.reset.addEventListener("click", resetAll);
+  if (ui.honorDrop) ui.honorDrop.addEventListener("click", dropHonorTitle);
 
   ui.cheatForm.addEventListener("submit", (event) => {
     event.preventDefault();
