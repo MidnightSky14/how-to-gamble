@@ -108,8 +108,12 @@ function difficultyFactor() {
 // i18n.js, damit die Liste in allen vier Sprachen erscheint.
 const VERSION_HISTORY = [
   {
-    version: "14.2",
+    version: "14.2.1",
     current: true,
+    itemKeys: ["changelog.v14_2_1.horses", "changelog.v14_2_1.lever"],
+  },
+  {
+    version: "14.2",
     itemKeys: [
       "changelog.v14_2.drop",
       "changelog.v14_2.history",
@@ -320,6 +324,7 @@ const ui = {
   horseBets: $("horse-bets"),
   horseStart: $("horse-start"),
   horseResult: $("horse-result"),
+  horsePreview: $("horse-preview"),
   rrCylinder: $("rr-cylinder"),
   rrBets: $("rr-bets"),
   rrPull: $("rr-pull"),
@@ -1449,16 +1454,40 @@ function horseName(index) {
 const BOOKIE_FACTOR = 0.9;
 
 let raceRunning = false;
+// Sieger der letzten Runde – die Bahn bleibt markiert, bis das nächste Rennen läuft.
+let raceWinnerIndex = null;
 
 function horseOdds(horse) {
   return Number((BOOKIE_FACTOR / horse.chance).toFixed(1));
 }
 
+function horseChancePercent(index) {
+  return Math.round(HORSES[index].chance * 100);
+}
+
+/** Was der Einsatz bei diesem Pferd tatsächlich zurückzahlt (inkl. Boosts). */
+function horsePayout(index, bet) {
+  return boostPayout(Math.round(bet * horseOdds(HORSES[index])));
+}
+
 function buildTrack() {
+  const head = document.createElement("div");
+  head.className = "track-head";
+
+  const startLabel = document.createElement("span");
+  startLabel.textContent = t("horses.startLine");
+
+  const finishLabel = document.createElement("span");
+  finishLabel.textContent = t("horses.finishLine");
+
+  head.append(startLabel, finishLabel);
+
   ui.horseTrack.replaceChildren(
+    head,
     ...HORSES.map((horse, index) => {
       const lane = document.createElement("div");
       lane.className = "lane";
+      lane.dataset.index = String(index);
 
       const name = document.createElement("span");
       name.className = "lane-name";
@@ -1476,22 +1505,36 @@ function buildTrack() {
 }
 
 function renderHorses() {
+  const picked = state.horsePick;
+
   ui.horseList.replaceChildren(
     ...HORSES.map((horse, index) => {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "horse" + (state.horsePick === index ? " is-active" : "");
+      button.className = "horse" + (picked === index ? " is-active" : "");
       button.disabled = raceRunning;
-      button.setAttribute("aria-pressed", String(state.horsePick === index));
+      button.setAttribute("aria-pressed", String(picked === index));
 
       const name = document.createElement("span");
+      name.className = "horse-name";
       name.textContent = horseName(index);
 
+      const meta = document.createElement("span");
+      meta.className = "horse-meta";
+      meta.textContent = t("horses.chance", { pct: format.format(horseChancePercent(index)) });
+
       const odds = document.createElement("span");
-      odds.className = "odds";
+      odds.className = "horse-odds";
       odds.textContent = `${formatOdds(horseOdds(horse))}×`;
 
-      button.append(name, odds);
+      button.setAttribute(
+        "aria-label",
+        `${horseName(index)} – ${meta.textContent}, ${t("horses.odds", {
+          odds: formatOdds(horseOdds(horse)),
+        })}`,
+      );
+
+      button.append(name, meta, odds);
       button.addEventListener("click", () => {
         if (raceRunning) return;
         state.horsePick = index;
@@ -1502,6 +1545,27 @@ function renderHorses() {
       return button;
     }),
   );
+
+  // Gewähltes Pferd und Sieger der letzten Runde auf der Bahn markieren.
+  ui.horseTrack.querySelectorAll(".lane").forEach((lane, index) => {
+    lane.classList.toggle("is-picked", index === picked);
+    lane.classList.toggle("is-winner", index === raceWinnerIndex);
+  });
+
+  if (ui.horsePreview) {
+    if (picked == null) {
+      ui.horsePreview.textContent = t("horses.previewIdle");
+    } else {
+      const payout = horsePayout(picked, state.horseBet);
+      ui.horsePreview.textContent = t("horses.preview", {
+        horse: horseName(picked),
+        bet: format.format(state.horseBet),
+        payout: format.format(payout),
+        net: format.format(payout - state.horseBet),
+        pct: format.format(horseChancePercent(picked)),
+      });
+    }
+  }
 
   renderBetRow(
     ui.horseBets,
@@ -1559,7 +1623,9 @@ async function startHorseRace() {
   if (!takeBet(state.horseBet)) return;
 
   const bet = state.horseBet;
+  const pick = state.horsePick;
   raceRunning = true;
+  raceWinnerIndex = null;
   renderWallet();
   saveState();
   renderHorses();
@@ -1569,22 +1635,22 @@ async function startHorseRace() {
 
   let winner = pickHorse();
 
-  if (winner !== state.horsePick && Math.random() < luckChance()) {
-    winner = state.horsePick;
+  if (winner !== pick && Math.random() < luckChance()) {
+    winner = pick;
   }
 
   await animateRace(winner);
   await sleep(400);
 
-  const horse = HORSES[winner];
-  const factor = horseOdds(horse);
-  const payout = state.horsePick === winner ? boostPayout(Math.round(bet * factor)) : 0;
+  const factor = horseOdds(HORSES[winner]);
+  const payout = pick === winner ? boostPayout(Math.round(bet * factor)) : 0;
   noteRound(payout);
 
-  if (state.horsePick === winner) {
+  if (pick === winner) {
     payWin(payout);
     ui.horseResult.textContent = t("horses.winMsg", {
       horse: horseName(winner),
+      payout: format.format(payout),
       net: format.format(payout - bet),
     });
     ui.horseResult.className = "result win";
@@ -1592,11 +1658,13 @@ async function startHorseRace() {
   } else {
     ui.horseResult.textContent = t("horses.lossMsg", {
       horse: horseName(winner),
+      pick: horseName(pick),
       bet: format.format(bet),
     });
     ui.horseResult.className = "result loss";
   }
 
+  raceWinnerIndex = winner;
   raceRunning = false;
   ui.horseTrack.querySelectorAll(".runner").forEach((runner) => {
     runner.style.left = "34%";
@@ -1776,6 +1844,7 @@ function resetTables() {
   poker.phase = "idle";
 
   raceRunning = false;
+  raceWinnerIndex = null;
   ui.horseTrack.querySelectorAll(".runner").forEach((runner) => {
     runner.style.left = "34%";
   });

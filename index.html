@@ -15,7 +15,7 @@
       }
     } catch (error) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=14.2" />
+  <link rel="stylesheet" href="styles.css?v=14.2.1" />
 </head>
 <body class="no-scroll">
   <div class="intro" id="intro">
@@ -290,10 +290,16 @@
     <section class="panel" id="panel-horses">
       <div class="panel-head">
         <h2 data-i18n="horses.title">Pferderennen</h2>
-        <p data-i18n="horses.desc">Fünf Pferde, Quoten wie beim Buchmacher: rund 90 Cent von jedem Euro kommen zurück. Wette setzen, Rennen starten, zittern.</p>
+        <p data-i18n="horses.desc">Fünf Pferde mit festen Buchmacher-Quoten. Je unwahrscheinlicher ein Sieg, desto höher die Quote: 2,6× heißt, dass 25 Chips Einsatz 65 Chips zurückzahlen. Im Schnitt kommen 90 % aller Einsätze zurück.</p>
       </div>
 
       <div class="table-card">
+        <ol class="race-steps">
+          <li data-i18n="horses.step1">Pferd wählen</li>
+          <li data-i18n="horses.step2">Einsatz setzen</li>
+          <li data-i18n="horses.step3">Rennen starten</li>
+        </ol>
+
         <div class="horses" id="horse-list"></div>
         <div class="track" id="horse-track"></div>
 
@@ -305,6 +311,7 @@
           <button class="btn btn-primary" id="horse-start" type="button" data-i18n="horses.start">Rennen starten</button>
         </div>
 
+        <p class="race-preview" id="horse-preview" aria-live="polite">Wähle oben ein Pferd – dann steht hier, was dein Einsatz zurückbringt.</p>
         <p class="result" id="horse-result" data-i18n="horses.pick">Wähle ein Pferd.</p>
       </div>
     </section>
@@ -508,7 +515,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="i18n.js?v=14.2" defer></script>
-  <script src="game.js?v=14.2" defer></script>
+  <script src="i18n.js?v=14.2.1" defer></script>
+  <script src="game.js?v=14.2.1" defer></script>
 </body>
 </html>

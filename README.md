@@ -28,7 +28,7 @@ das Spiel läuft also auch unter `https://<name>.github.io/<repo>/`.
 | Roulette | 97,3 % | 37 Fächer, einfache Chancen 2×, einzelne Zahl 36× |
 | Blackjack | – | Bank zieht bis 17, Blackjack zahlt 3:2 |
 | Poker (Five Card Draw) | – | Ab einem Paar Buben gibt es den Einsatz zurück |
-| Pferderennen | 90 % | Feste Quoten, fünf Pferde mit unterschiedlicher Form |
+| Pferderennen | 90 % | Feste Quoten und Siegchance je Pferd; die Auszahlung steht vor dem Start da |
 | Russisch Roulette | ~80 % | Sechs Fächer, eine Kugel; in 30 % der Runden liegt sie schon im ersten Fach, jeder sichere Klick erhöht die Auszahlung |
 
 Die Zahlen sind kein Zufall: Slots, Roulette und Pferderennen sind so gebaut, dass die Quote der Anzeige
@@ -89,6 +89,13 @@ unter **Siege in Folge**.
 ## Versionsverlauf
 
 Die Liste steht auch im Spiel unter **Statistik → Versionsverlauf**.
+
+### v14.2.1
+
+- Pferderennen überarbeitet: Jedes Pferd zeigt Chance und Quote, unter dem Einsatz steht die Auszahlung
+  für das gewählte Pferd, die Bahn hat Start- und Ziellinie und markiert Wahl wie Sieger.
+- Slots: Der Hebel zieht auch bei aktivierter Einstellung „Bewegung reduzieren“ sichtbar.
+- Assets über `?v=14.2.1` versioniert.
 
 ### v14.2
 

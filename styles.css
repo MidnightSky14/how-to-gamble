@@ -1018,6 +1018,42 @@ body.no-scroll { overflow: hidden; }
 
 /* ---------- Pferderennen ---------- */
 
+.race-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  counter-reset: race-step;
+}
+
+.race-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 4px 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bet-bg);
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.race-steps li::before {
+  counter-increment: race-step;
+  content: counter(race-step);
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: rgba(233, 196, 106, 0.16);
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
 .horses {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -1026,17 +1062,18 @@ body.no-scroll { overflow: hidden; }
 }
 
 .horse {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
+  column-gap: 12px;
+  row-gap: 1px;
+  padding: 9px 14px;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--bet-bg);
   color: var(--text);
   font: inherit;
-  font-size: 0.9rem;
+  text-align: left;
   cursor: pointer;
   transition: border-color 0.16s, background 0.16s;
 }
@@ -1048,7 +1085,36 @@ body.no-scroll { overflow: hidden; }
   background: rgba(233, 196, 106, 0.12);
 }
 .horse:disabled { cursor: not-allowed; opacity: 0.7; }
-.horse .odds { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.horse-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.horse-meta { font-size: 0.7rem; color: var(--muted); }
+
+.horse-odds {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.track-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2px;
+  margin-bottom: 2px;
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(233, 196, 106, 0.6);
+}
 
 .track {
   display: flex;
@@ -1088,6 +1154,29 @@ body.no-scroll { overflow: hidden; }
   color: var(--reel-text);
   opacity: 0.55;
   white-space: nowrap;
+}
+
+.lane.is-picked {
+  background: rgba(233, 196, 106, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(233, 196, 106, 0.4);
+}
+
+.lane.is-picked .lane-name { opacity: 0.95; color: var(--accent); }
+
+.lane.is-winner {
+  background: rgba(233, 196, 106, 0.2);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.race-preview {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px dashed rgba(233, 196, 106, 0.3);
+  border-radius: 10px;
+  background: rgba(233, 196, 106, 0.06);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text);
 }
 
 .runner {

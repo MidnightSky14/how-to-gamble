@@ -140,13 +140,24 @@ const TRANSLATIONS = {
 
     "horses.title": "Pferderennen",
     "horses.desc":
-      "Fünf Pferde, Quoten wie beim Buchmacher: rund 90 Cent von jedem Euro kommen zurück. Wette setzen, Rennen starten, zittern.",
+      "Fünf Pferde mit festen Buchmacher-Quoten. Je unwahrscheinlicher ein Sieg, desto höher die Quote: 2,6× heißt, dass 25 Chips Einsatz 65 Chips zurückzahlen. Im Schnitt kommen 90 % aller Einsätze zurück.",
+    "horses.step1": "Pferd wählen",
+    "horses.step2": "Einsatz setzen",
+    "horses.step3": "Rennen starten",
     "horses.start": "Rennen starten",
     "horses.pick": "Wähle ein Pferd.",
     "horses.needPick": "Wähle zuerst ein Pferd.",
     "horses.running": "Sie sind unterwegs …",
-    "horses.winMsg": "{horse} gewinnt – +{net} Chips.",
-    "horses.lossMsg": "{horse} gewinnt. Deine Wahl war es nicht: −{bet} Chips.",
+    "horses.chance": "{pct} % Chance",
+    "horses.odds": "Quote {odds}×",
+    "horses.startLine": "Start",
+    "horses.finishLine": "Ziel",
+    "horses.previewIdle":
+      "Noch kein Pferd gewählt. Niedrige Quote heißt Favorit, hohe Quote heißt selten – aber mehr zurück.",
+    "horses.preview":
+      "{horse} · Einsatz {bet}: {payout} Chips zurück (Gewinn +{net}). Chance {pct} %.",
+    "horses.winMsg": "{horse} gewinnt – dein Pferd. {payout} Chips zurück, +{net} Gewinn.",
+    "horses.lossMsg": "{horse} gewinnt. {pick} war es nicht: −{bet} Chips.",
 
     "rr.title": "Russisch Roulette",
     "rr.desc":
@@ -184,6 +195,9 @@ const TRANSLATIONS = {
     "changelog.title": "Versionsverlauf",
     "changelog.note": "Neueste zuerst",
     "changelog.current": "aktuell",
+    "changelog.v14_2_1.horses":
+      "Pferderennen überarbeitet: Chance und Quote je Pferd, Auszahlung vor dem Start, Start- und Ziellinie sowie markiertes Pferd.",
+    "changelog.v14_2_1.lever": "Slots: Der Hebel zieht auch bei reduzierter Bewegung sichtbar.",
     "changelog.v14_2.drop": "Neuer Knopf „Ehrengamer ablegen“ im Statistik-Tab; danach gilt wieder Normal.",
     "changelog.v14_2.history": "Versionsverlauf im Statistik-Tab, beginnend bei v14.1.",
     "changelog.v14_2.titles":
@@ -463,13 +477,24 @@ const TRANSLATIONS = {
 
     "horses.title": "Horse racing",
     "horses.desc":
-      "Five horses, bookmaker odds: about 90 cents of every euro comes back. Place a bet, start the race, hold your breath.",
+      "Five horses with fixed bookmaker odds. The less likely a win, the higher the odds: 2.6× means a 25-chip bet pays 65 chips back. On average, 90 % of all stakes come back.",
+    "horses.step1": "Pick a horse",
+    "horses.step2": "Set the stake",
+    "horses.step3": "Start the race",
     "horses.start": "Start race",
     "horses.pick": "Pick a horse.",
     "horses.needPick": "Pick a horse first.",
     "horses.running": "And they're off …",
-    "horses.winMsg": "{horse} wins – +{net} chips.",
-    "horses.lossMsg": "{horse} wins. Not your pick: −{bet} chips.",
+    "horses.chance": "{pct} % chance",
+    "horses.odds": "odds {odds}×",
+    "horses.startLine": "Start",
+    "horses.finishLine": "Finish",
+    "horses.previewIdle":
+      "No horse picked yet. Low odds mean the favourite, high odds mean a rare win with more back.",
+    "horses.preview":
+      "{horse} · {bet} chips staked: {payout} chips back (profit +{net}). Chance {pct} %.",
+    "horses.winMsg": "{horse} wins – that's your pick. {payout} chips back, +{net} profit.",
+    "horses.lossMsg": "{horse} wins. {pick} wasn't it: −{bet} chips.",
 
     "rr.title": "Russian roulette",
     "rr.desc":
@@ -507,6 +532,9 @@ const TRANSLATIONS = {
     "changelog.title": "Version history",
     "changelog.note": "Newest first",
     "changelog.current": "current",
+    "changelog.v14_2_1.horses":
+      "Horse racing reworked: chance and odds per horse, payout before the start, start and finish line, and a highlighted pick.",
+    "changelog.v14_2_1.lever": "Slots: the lever now visibly pulls even with reduced motion.",
     "changelog.v14_2.drop": "New “Drop Ehrengamer” button in the stats tab; difficulty returns to normal.",
     "changelog.v14_2.history": "Version history in the stats tab, starting at v14.1.",
     "changelog.v14_2.titles": "Five new titles from Beginner to God plus the “Titles” tab to pick one.",
@@ -785,13 +813,24 @@ const TRANSLATIONS = {
 
     "horses.title": "Courses de chevaux",
     "horses.desc":
-      "Cinq chevaux, des cotes de bookmaker : environ 90 centimes par euro reviennent. Mise, départ, retiens ton souffle.",
+      "Cinq chevaux avec des cotes fixes de bookmaker. Moins une victoire est probable, plus la cote est haute : 2,6× signifie qu'une mise de 25 jetons en rend 65. En moyenne, 90 % des mises reviennent.",
+    "horses.step1": "Choisir un cheval",
+    "horses.step2": "Miser",
+    "horses.step3": "Lancer la course",
     "horses.start": "Lancer la course",
     "horses.pick": "Choisis un cheval.",
     "horses.needPick": "Choisis d'abord un cheval.",
     "horses.running": "Et c'est parti …",
-    "horses.winMsg": "{horse} gagne – +{net} jetons.",
-    "horses.lossMsg": "{horse} gagne. Pas ton choix : −{bet} jetons.",
+    "horses.chance": "{pct} % de chance",
+    "horses.odds": "cote {odds}×",
+    "horses.startLine": "Départ",
+    "horses.finishLine": "Arrivée",
+    "horses.previewIdle":
+      "Aucun cheval choisi. Une cote basse, c'est le favori ; une cote haute, une victoire rare mais un plus gros retour.",
+    "horses.preview":
+      "{horse} · mise {bet} : {payout} jetons rendus (gain +{net}). {pct} % de chance.",
+    "horses.winMsg": "{horse} gagne – c'était ton cheval. {payout} jetons rendus, +{net} de gain.",
+    "horses.lossMsg": "{horse} gagne. {pick} n'était pas le bon : −{bet} jetons.",
 
     "rr.title": "Roulette russe",
     "rr.desc":
@@ -829,6 +868,10 @@ const TRANSLATIONS = {
     "changelog.title": "Historique des versions",
     "changelog.note": "Les plus récentes d’abord",
     "changelog.current": "actuelle",
+    "changelog.v14_2_1.horses":
+      "Courses de chevaux retravaillées : chance et cote par cheval, gain affiché avant le départ, ligne de départ et d’arrivée, cheval mis en évidence.",
+    "changelog.v14_2_1.lever":
+      "Machines à sous : le levier bouge visiblement même avec les animations réduites.",
     "changelog.v14_2.drop": "Nouveau bouton « Retirer Ehrengamer » dans l’onglet Statistiques ; la difficulté repasse à Normale.",
     "changelog.v14_2.history": "Historique des versions dans l’onglet Statistiques, à partir de la v14.1.",
     "changelog.v14_2.titles":
@@ -1109,13 +1152,24 @@ const TRANSLATIONS = {
 
     "horses.title": "Скачки",
     "horses.desc":
-      "Пять лошадей, коэффициенты как у букмекера: возвращается около 90 копеек с рубля. Ставь, запускай заезд, держи кулаки.",
+      "Пять лошадей с фиксированными букмекерскими коэффициентами. Чем меньше шанс победы, тем выше коэффициент: 2,6× значит, что ставка в 25 фишек вернёт 65. В среднем возвращается 90 % всех ставок.",
+    "horses.step1": "Выбрать лошадь",
+    "horses.step2": "Сделать ставку",
+    "horses.step3": "Начать заезд",
     "horses.start": "Начать заезд",
     "horses.pick": "Выбери лошадь.",
     "horses.needPick": "Сначала выбери лошадь.",
     "horses.running": "И они пошли …",
-    "horses.winMsg": "{horse} побеждает – +{net} фишек.",
-    "horses.lossMsg": "{horse} побеждает. Это была не твоя ставка: −{bet} фишек.",
+    "horses.chance": "шанс {pct} %",
+    "horses.odds": "коэффициент {odds}×",
+    "horses.startLine": "Старт",
+    "horses.finishLine": "Финиш",
+    "horses.previewIdle":
+      "Лошадь ещё не выбрана. Низкий коэффициент — фаворит, высокий — редкая победа, но больше возврат.",
+    "horses.preview":
+      "{horse} · ставка {bet}: вернётся {payout} фишек (выигрыш +{net}). Шанс {pct} %.",
+    "horses.winMsg": "{horse} побеждает – это твоя лошадь. {payout} фишек возвращается, +{net} выигрыш.",
+    "horses.lossMsg": "{horse} побеждает. {pick} не угадала: −{bet} фишек.",
 
     "rr.title": "Русская рулетка",
     "rr.desc":
@@ -1153,6 +1207,9 @@ const TRANSLATIONS = {
     "changelog.title": "История версий",
     "changelog.note": "Сначала новые",
     "changelog.current": "текущая",
+    "changelog.v14_2_1.horses":
+      "Скачки переработаны: шанс и коэффициент у каждой лошади, выплата до старта, линия старта и финиша, подсветка выбранной лошади.",
+    "changelog.v14_2_1.lever": "Слоты: рычаг теперь заметно двигается и при уменьшенной анимации.",
     "changelog.v14_2.drop": "Новая кнопка «Снять Ehrengamer» во вкладке «Статистика»; сложность снова «Обычно».",
     "changelog.v14_2.history": "История версий во вкладке «Статистика», начиная с v14.1.",
     "changelog.v14_2.titles":
