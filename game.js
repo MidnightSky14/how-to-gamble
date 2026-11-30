@@ -108,8 +108,12 @@ function difficultyFactor() {
 // i18n.js, damit die Liste in allen vier Sprachen erscheint.
 const VERSION_HISTORY = [
   {
-    version: "14.2.1",
+    version: "14.2.2",
     current: true,
+    itemKeys: ["changelog.v14_2_2.secret"],
+  },
+  {
+    version: "14.2.1",
     itemKeys: ["changelog.v14_2_1.horses", "changelog.v14_2_1.lever"],
   },
   {
@@ -126,6 +130,13 @@ const VERSION_HISTORY = [
     itemKeys: ["changelog.v14_1.rr", "changelog.v14_1.honor", "changelog.v14_1.i18n"],
   },
 ];
+
+// Diese Einträge verraten den geheimen Titel – sie erscheinen erst nach dem Code.
+const SECRET_CHANGELOG_KEYS = new Set([
+  "changelog.v14_2.drop",
+  "changelog.v14_2.hyper",
+  "changelog.v14_1.honor",
+]);
 
 // Titel: einmal freigeschaltet, bleiben sie erhalten – auch wenn das
 // Guthaben wieder fällt. „Ehrengamer“ hängt weiter am geheimen Code.
@@ -1951,6 +1962,8 @@ function renderTitles() {
   cards.push(none);
 
   for (const title of TITLES) {
+    // Der geheime Titel taucht erst nach Eingabe des Codes auf.
+    if (title.id === "ehrengamer" && !state.honorTitle) continue;
     const unlocked = titleUnlocked(title.id);
     const isActive = state.activeTitle === title.id;
 
@@ -2012,32 +2025,32 @@ function renderDifficulty() {
   if (!ui.difficulty) return;
   ui.difficulty.hidden = false;
 
+  // Hyper gehört zum geheimen Titel und erscheint erst nach der Code-Eingabe.
+  const levels = DIFFICULTY_LEVELS.filter(
+    (level) => !level.requiresTitle || state.honorTitle,
+  );
+
   ui.difficultyOptions.replaceChildren(
-    ...DIFFICULTY_LEVELS.map((level) => {
-      const locked = Boolean(level.requiresTitle) && !state.honorTitle;
+    ...levels.map((level) => {
       const button = document.createElement("button");
       button.type = "button";
-      button.className =
-        "chip" +
-        (level.id === state.difficulty ? " is-active" : "") +
-        (locked ? " is-locked" : "");
-      button.textContent = locked ? `🔒 ${t(level.labelKey)}` : t(level.labelKey);
-      button.disabled = locked;
+      button.className = "chip" + (level.id === state.difficulty ? " is-active" : "");
+      button.textContent = t(level.labelKey);
       button.setAttribute("aria-pressed", String(level.id === state.difficulty));
-      if (locked) button.title = t("difficulty.hyperLocked");
       button.addEventListener("click", () => setDifficulty(level.id));
       return button;
     }),
   );
 
-  ui.difficultyHint.textContent = state.honorTitle
-    ? t("difficulty.hint", { factor: formatFactor(difficultyFactor()) })
-    : t("difficulty.hintLocked", {
-        factor: formatFactor(difficultyFactor()),
-        extra: t("difficulty.hyperLocked"),
-      });
+  ui.difficultyHint.textContent = t("difficulty.hint", {
+    factor: formatFactor(difficultyFactor()),
+  });
 
-  if (ui.honorDrop) ui.honorDrop.hidden = !state.honorTitle;
+  // Auch die Beschriftung bleibt bis zur Code-Eingabe aus dem DOM.
+  if (ui.honorDrop) {
+    ui.honorDrop.hidden = !state.honorTitle;
+    ui.honorDrop.textContent = state.honorTitle ? t("honor.drop") : "";
+  }
 }
 
 function renderChangelog() {
@@ -2063,10 +2076,15 @@ function renderChangelog() {
         head.append(badge);
       }
 
+      const itemKeys = entry.itemKeys.filter(
+        (key) => state.honorTitle || !SECRET_CHANGELOG_KEYS.has(key),
+      );
+      if (!itemKeys.length) return null;
+
       const list = document.createElement("ul");
       list.className = "changelog-items";
       list.append(
-        ...entry.itemKeys.map((key) => {
+        ...itemKeys.map((key) => {
           const point = document.createElement("li");
           point.textContent = t(key);
           return point;
@@ -2075,7 +2093,7 @@ function renderChangelog() {
 
       item.append(head, list);
       return item;
-    }),
+    }).filter(Boolean),
   );
 }
 

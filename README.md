@@ -55,17 +55,13 @@ Auf dem Startbildschirm oder in der Cheat-Leiste unten eingeben (Groß-/Kleinsch
 | `LUCKYME` | 75 % Glück für 2 Minuten |
 
 Es gibt außerdem drei geheime Codes. Sie stehen bewusst nirgends – sonst wären sie nicht geheim.
-Einer davon schaltet den Titel **Ehrengamer** frei: goldenes Banner über dem Inhalt, Abzeichen im
-Header und die Schwierigkeitsstufe **Hyper** im Statistik-Tab. Der Titel bleibt auch nach einem Reset.
-Mit **Ehrengamer ablegen** verschwinden Banner, Abzeichen und Hyper (die Stufe springt auf Normal
-zurück); der Code schaltet alles erneut frei. Anzeigen lässt sich der Titel wie alle anderen im Reiter
-**Titel**.
+Was sie freischalten, verrät das Spiel erst nach der Eingabe: Vorher ist davon in der Oberfläche
+nichts zu sehen – kein gesperrter Eintrag, kein Hinweis.
 
 ## Schwierigkeitsgrad
 
 Der Kasten im Statistik-Tab ist für alle da: **Leicht** ×1,15, **Normal** ×1 und **Schwer** ×0,85 auf
-jede Auszahlung. Mit dem Titel Ehrengamer kommt **Hyper** ×0,7 dazu; ohne Titel ist die Stufe gesperrt
-und fällt beim Ablegen automatisch auf Normal zurück.
+jede Auszahlung.
 
 ## Titel
 
@@ -80,7 +76,6 @@ Banner steht – „Kein Titel“ blendet beides aus.
 | Profi | 5.000 Chips auf dem Konto |
 | Hustler | 10 Siege in Folge und 5.000 Chips |
 | Gott | 10.000 Chips auf dem Konto |
-| Ehrengamer | geheimer Code (zusätzlich Stufe Hyper) |
 
 Eine Runde zählt als Sieg, wenn die Auszahlung über dem Einsatz liegt. Ein Push (Einsatz genau
 zurück) lässt die Serie stehen, ein Verlust setzt sie auf 0. Die aktuelle Serie steht in der Statistik
@@ -89,6 +84,11 @@ unter **Siege in Folge**.
 ## Versionsverlauf
 
 Die Liste steht auch im Spiel unter **Statistik → Versionsverlauf**.
+
+### v14.2.2
+
+- Geheime Freischaltungen bleiben bis zur Eingabe ihres Codes vollständig verborgen: kein gesperrter
+  Eintrag, kein Hinweis in der Oberfläche und kein Verrat im Versionsverlauf.
 
 ### v14.2.1
 
@@ -99,20 +99,15 @@ Die Liste steht auch im Spiel unter **Statistik → Versionsverlauf**.
 
 ### v14.2
 
-- Neuer Knopf **Ehrengamer ablegen** im Kasten „Schwierigkeitsgrad“: Banner, Abzeichen und Stufe
-  verschwinden, die Schwierigkeit geht zurück auf Normal.
 - Versionsverlauf im Statistik-Tab, beginnend bei v14.1.
 - Fünf neue Titel (Anfänger, Erfahrener, Profi, Hustler, Gott) mit Bedingungen über Guthaben und
   Siegesserien, dazu der Reiter **Titel** zur Auswahl der Anzeige.
-- Schwierigkeitsgrad ohne Titel wählbar; Ehrengamer schaltet stattdessen die Stufe **Hyper** (×0,7) frei.
+- Schwierigkeitsgrad für alle wählbar: Leicht, Normal und Schwer.
 
 ### v14.1
 
 - Russisch Roulette: Die Kugel liegt in 30 % der Runden schon im ersten Fach, der Rest verteilt sich
   gleichmäßig auf die übrigen fünf (Auszahlungsquote rund 80 %).
-- Titel **Ehrengamer** über einen geheimen Code: Banner, Abzeichen im Header und drei
-  Schwierigkeitsstufen, die jede Auszahlung skalieren. Inzwischen sind Leicht/Normal/Schwer für alle
-  frei, Ehrengamer schaltet Hyper frei.
 - Alle neuen Texte in Deutsch, Englisch, Französisch und Russisch; Assets über `?v=14.1` versioniert.
 
 ## Sprachen

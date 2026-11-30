@@ -184,9 +184,7 @@ const TRANSLATIONS = {
     "difficulty.normal": "Normal",
     "difficulty.hard": "Schwer",
     "difficulty.hint": "Jede Auszahlung ×{factor} – gilt für alle Spiele.",
-    "difficulty.hintLocked": "Jede Auszahlung ×{factor} – gilt für alle Spiele. {extra}",
     "difficulty.hyper": "Hyper",
-    "difficulty.hyperLocked": "Hyper braucht den Titel Ehrengamer.",
     "difficulty.changed": "Schwierigkeit: {level} (×{factor}).",
     "honor.drop": "Ehrengamer ablegen",
     "honor.dropConfirm":
@@ -195,6 +193,8 @@ const TRANSLATIONS = {
     "changelog.title": "Versionsverlauf",
     "changelog.note": "Neueste zuerst",
     "changelog.current": "aktuell",
+    "changelog.v14_2_2.secret":
+      "Geheime Freischaltungen bleiben bis zur Eingabe ihres Codes vollständig verborgen.",
     "changelog.v14_2_1.horses":
       "Pferderennen überarbeitet: Chance und Quote je Pferd, Auszahlung vor dem Start, Start- und Ziellinie sowie markiertes Pferd.",
     "changelog.v14_2_1.lever": "Slots: Der Hebel zieht auch bei reduzierter Bewegung sichtbar.",
@@ -521,9 +521,7 @@ const TRANSLATIONS = {
     "difficulty.normal": "Normal",
     "difficulty.hard": "Hard",
     "difficulty.hint": "Every payout ×{factor} – applies to all games.",
-    "difficulty.hintLocked": "Every payout ×{factor} – applies to all games. {extra}",
     "difficulty.hyper": "Hyper",
-    "difficulty.hyperLocked": "Hyper requires the Ehrengamer title.",
     "difficulty.changed": "Difficulty: {level} (×{factor}).",
     "honor.drop": "Drop Ehrengamer",
     "honor.dropConfirm":
@@ -532,6 +530,8 @@ const TRANSLATIONS = {
     "changelog.title": "Version history",
     "changelog.note": "Newest first",
     "changelog.current": "current",
+    "changelog.v14_2_2.secret":
+      "Secret unlocks stay completely hidden until their code is entered.",
     "changelog.v14_2_1.horses":
       "Horse racing reworked: chance and odds per horse, payout before the start, start and finish line, and a highlighted pick.",
     "changelog.v14_2_1.lever": "Slots: the lever now visibly pulls even with reduced motion.",
@@ -857,9 +857,7 @@ const TRANSLATIONS = {
     "difficulty.normal": "Normale",
     "difficulty.hard": "Difficile",
     "difficulty.hint": "Chaque gain ×{factor} – pour tous les jeux.",
-    "difficulty.hintLocked": "Chaque gain ×{factor} – pour tous les jeux. {extra}",
     "difficulty.hyper": "Hyper",
-    "difficulty.hyperLocked": "Hyper nécessite le titre Ehrengamer.",
     "difficulty.changed": "Difficulté : {level} (×{factor}).",
     "honor.drop": "Retirer Ehrengamer",
     "honor.dropConfirm":
@@ -868,6 +866,8 @@ const TRANSLATIONS = {
     "changelog.title": "Historique des versions",
     "changelog.note": "Les plus récentes d’abord",
     "changelog.current": "actuelle",
+    "changelog.v14_2_2.secret":
+      "Les déblocages secrets restent entièrement cachés jusqu’à la saisie de leur code.",
     "changelog.v14_2_1.horses":
       "Courses de chevaux retravaillées : chance et cote par cheval, gain affiché avant le départ, ligne de départ et d’arrivée, cheval mis en évidence.",
     "changelog.v14_2_1.lever":
@@ -1196,9 +1196,7 @@ const TRANSLATIONS = {
     "difficulty.normal": "Обычно",
     "difficulty.hard": "Сложно",
     "difficulty.hint": "Каждый выигрыш ×{factor} – для всех игр.",
-    "difficulty.hintLocked": "Каждый выигрыш ×{factor} – для всех игр. {extra}",
     "difficulty.hyper": "Hyper",
-    "difficulty.hyperLocked": "«Hyper» открывается с титулом Ehrengamer.",
     "difficulty.changed": "Сложность: {level} (×{factor}).",
     "honor.drop": "Снять Ehrengamer",
     "honor.dropConfirm":
@@ -1207,6 +1205,8 @@ const TRANSLATIONS = {
     "changelog.title": "История версий",
     "changelog.note": "Сначала новые",
     "changelog.current": "текущая",
+    "changelog.v14_2_2.secret":
+      "Секретные разблокировки полностью скрыты до ввода их кода.",
     "changelog.v14_2_1.horses":
       "Скачки переработаны: шанс и коэффициент у каждой лошади, выплата до старта, линия старта и финиша, подсветка выбранной лошади.",
     "changelog.v14_2_1.lever": "Слоты: рычаг теперь заметно двигается и при уменьшенной анимации.",
