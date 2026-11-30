@@ -1251,7 +1251,12 @@ body.no-scroll { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lever.is-pulled .lever-arm { animation: none; }
+  /* Kein Ausschwingen, aber der Hebel zieht sichtbar kurz nach unten. */
+  .lever.is-pulled .lever-arm {
+    animation: none;
+    transform: rotate(var(--lever-angle));
+    transition: transform 0.15s ease-out;
+  }
 }
 
 /* ---------- Codeliste (Panel und Startseite) ---------- */
