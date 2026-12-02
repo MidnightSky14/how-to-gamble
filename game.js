@@ -2747,12 +2747,27 @@ let notesOpen = false;
 let notesRestore = null;
 let lastNotesEscape = 0;
 
+// Die Notizseite soll den ganzen Bildschirm füllen. Erlaubt der Browser kein
+// Vollbild (z. B. in einem eingebetteten Rahmen), bleibt die Seite trotzdem offen.
+function setNotesFullscreen(on) {
+  if (on) {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+    return;
+  }
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
 function setNotesOpen(open) {
   if (open === notesOpen || !ui.notesView) return;
   notesOpen = open;
 
   ui.notesView.hidden = !open;
   document.body.classList.toggle("notes-open", open);
+  setNotesFullscreen(open);
 
   const favicon = document.querySelector('link[rel="icon"]');
   if (open) {
@@ -2905,6 +2920,12 @@ function init() {
 
   if (ui.notesTrigger) ui.notesTrigger.addEventListener("click", () => setNotesOpen(true));
   if (ui.notesBack) ui.notesBack.addEventListener("click", () => setNotesOpen(false));
+
+  // Die Esc-Taste des Browsers beendet das Vollbild, ohne dass das Spiel davon
+  // erfährt – dann soll auch die Notizseite verschwinden.
+  document.addEventListener("fullscreenchange", () => {
+    if (notesOpen && !document.fullscreenElement) setNotesOpen(false);
+  });
 
   ui.cheatForm.addEventListener("submit", (event) => {
     event.preventDefault();
