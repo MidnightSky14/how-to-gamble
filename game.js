@@ -2747,17 +2747,18 @@ let notesOpen = false;
 let notesRestore = null;
 let lastNotesEscape = 0;
 
-// Die Notizseite soll den ganzen Bildschirm füllen. Erlaubt der Browser kein
-// Vollbild (z. B. in einem eingebetteten Rahmen), bleibt die Seite trotzdem offen.
+// Die Notizseite soll den ganzen Bildschirm füllen. Verweigert der Browser das
+// Vollbild (eingebetteter Rahmen, iOS, fehlende Berechtigung), bleibt sie offen.
 function setNotesFullscreen(on) {
-  if (on) {
-    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-      document.documentElement.requestFullscreen().catch(() => {});
+  const ignore = () => {};
+  try {
+    if (on && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(ignore);
+      return;
     }
-    return;
-  }
-  if (document.fullscreenElement && document.exitFullscreen) {
-    document.exitFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(ignore);
+  } catch (error) {
+    // Methode fehlt oder wirft sofort – dann eben ohne Vollbild.
   }
 }
 
