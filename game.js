@@ -358,6 +358,8 @@ const ui = {
   intro: $("intro"),
   introStart: $("intro-start"),
   notesView: $("notes-view"),
+  notesTrigger: $("notes-trigger"),
+  notesBack: $("notes-back"),
   brand: $("brand-home"),
   cheatForm: $("cheat-form"),
   cheatInput: $("cheat-input"),
@@ -2903,6 +2905,9 @@ function init() {
   ui.topup.addEventListener("click", topUp);
   ui.reset.addEventListener("click", resetAll);
   if (ui.honorDrop) ui.honorDrop.addEventListener("click", dropHonorTitle);
+
+  if (ui.notesTrigger) ui.notesTrigger.addEventListener("click", () => setNotesOpen(true));
+  if (ui.notesBack) ui.notesBack.addEventListener("click", () => setNotesOpen(false));
 
   ui.cheatForm.addEventListener("submit", (event) => {
     event.preventDefault();
