@@ -108,8 +108,12 @@ function difficultyFactor() {
 // i18n.js, damit die Liste in allen vier Sprachen erscheint.
 const VERSION_HISTORY = [
   {
-    version: "14.2.2",
+    version: "14.3.0",
     current: true,
+    itemKeys: ["changelog.v14_3_0.notes"],
+  },
+  {
+    version: "14.2.2",
     itemKeys: ["changelog.v14_2_2.secret"],
   },
   {

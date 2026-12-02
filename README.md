@@ -85,6 +85,11 @@ unter **Siege in Folge**.
 
 Die Liste steht auch im Spiel unter **Statistik → Versionsverlauf**.
 
+### v14.3.0
+
+- Notizansicht aufgeräumt: ein Raster statt verschachtelter Rahmen, weniger Symbole in der Werkzeugleiste,
+  gleiche Optik. Assets über `?v=14.3.0` versioniert.
+
 ### v14.2.2
 
 - Geheime Freischaltungen bleiben bis zur Eingabe ihres Codes vollständig verborgen: kein gesperrter

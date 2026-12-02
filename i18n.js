@@ -193,6 +193,8 @@ const TRANSLATIONS = {
     "changelog.title": "Versionsverlauf",
     "changelog.note": "Neueste zuerst",
     "changelog.current": "aktuell",
+    "changelog.v14_3_0.notes":
+      "Notizansicht aufgeräumt: ein Raster statt verschachtelter Rahmen, weniger Symbole in der Werkzeugleiste, gleiche Optik.",
     "changelog.v14_2_2.secret":
       "Geheime Freischaltungen bleiben bis zur Eingabe ihres Codes vollständig verborgen.",
     "changelog.v14_2_1.horses":
@@ -530,6 +532,8 @@ const TRANSLATIONS = {
     "changelog.title": "Version history",
     "changelog.note": "Newest first",
     "changelog.current": "current",
+    "changelog.v14_3_0.notes":
+      "Notes view tidied up: one grid instead of nested frames, fewer toolbar icons, same look.",
     "changelog.v14_2_2.secret":
       "Secret unlocks stay completely hidden until their code is entered.",
     "changelog.v14_2_1.horses":
@@ -866,6 +870,8 @@ const TRANSLATIONS = {
     "changelog.title": "Historique des versions",
     "changelog.note": "Les plus récentes d’abord",
     "changelog.current": "actuelle",
+    "changelog.v14_3_0.notes":
+      "Vue notes allégée : une seule grille au lieu de cadres imbriqués, moins d’icônes dans la barre d’outils, même apparence.",
     "changelog.v14_2_2.secret":
       "Les déblocages secrets restent entièrement cachés jusqu’à la saisie de leur code.",
     "changelog.v14_2_1.horses":
@@ -1205,6 +1211,8 @@ const TRANSLATIONS = {
     "changelog.title": "История версий",
     "changelog.note": "Сначала новые",
     "changelog.current": "текущая",
+    "changelog.v14_3_0.notes":
+      "Экран заметок упрощён: одна сетка вместо вложенных рамок, меньше значков на панели, внешний вид прежний.",
     "changelog.v14_2_2.secret":
       "Секретные разблокировки полностью скрыты до ввода их кода.",
     "changelog.v14_2_1.horses":
