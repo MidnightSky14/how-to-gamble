@@ -357,6 +357,7 @@ const ui = {
   petInventoryClose: $("pet-inventory-close"),
   intro: $("intro"),
   introStart: $("intro-start"),
+  notesView: $("notes-view"),
   brand: $("brand-home"),
   cheatForm: $("cheat-form"),
   cheatInput: $("cheat-input"),
@@ -2730,6 +2731,45 @@ function bindCheatDrawer() {
   });
 }
 
+/* ---------- Notizansicht ---------- */
+
+const NOTES_DOCUMENT_TITLE = "Notizen – Geschichte";
+const NOTES_FAVICON =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%84%3C/text%3E%3C/svg%3E";
+
+let notesOpen = false;
+let notesRestore = null;
+let lastNotesEscape = 0;
+
+function setNotesOpen(open) {
+  if (open === notesOpen || !ui.notesView) return;
+  notesOpen = open;
+
+  if (open) {
+    const favicon = document.querySelector('link[rel="icon"]');
+    notesRestore = {
+      title: document.title,
+      favicon: favicon ? favicon.getAttribute("href") : "",
+    };
+    ui.notesView.hidden = false;
+    ui.notesView.setAttribute("aria-hidden", "false");
+    document.body.classList.add("notes-open");
+    document.title = NOTES_DOCUMENT_TITLE;
+    if (favicon) favicon.setAttribute("href", NOTES_FAVICON);
+    return;
+  }
+
+  ui.notesView.hidden = true;
+  ui.notesView.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("notes-open");
+  if (notesRestore) {
+    document.title = notesRestore.title;
+    const favicon = document.querySelector('link[rel="icon"]');
+    if (favicon && notesRestore.favicon) favicon.setAttribute("href", notesRestore.favicon);
+    notesRestore = null;
+  }
+}
+
 /* ---------- Aktionen ---------- */
 
 function topUp() {
@@ -2875,6 +2915,37 @@ function init() {
   setInterval(renderLuck, 1000);
 
   document.addEventListener("keydown", (event) => {
+    // F2 oder zweimal schnell Escape blendet die Notizansicht ein und wieder aus.
+    if (event.key === "F2") {
+      event.preventDefault();
+      setNotesOpen(!notesOpen);
+      return;
+    }
+
+    const now = Date.now();
+
+    if (notesOpen) {
+      if (event.key === "Escape") {
+        if (now - lastNotesEscape < 600) {
+          lastNotesEscape = 0;
+          setNotesOpen(false);
+        } else {
+          lastNotesEscape = now;
+        }
+      }
+      return;
+    }
+
+    if (event.key === "Escape") {
+      if (now - lastNotesEscape < 600) {
+        lastNotesEscape = 0;
+        event.preventDefault();
+        setNotesOpen(true);
+        return;
+      }
+      lastNotesEscape = now;
+    }
+
     const target = event.target instanceof HTMLElement ? event.target : null;
     const inCheatForm = target ? target.closest("#cheat-form") !== null : false;
     const inDrawer = target ? target.closest("#cheat-drawer") !== null : false;
