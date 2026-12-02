@@ -139,8 +139,9 @@ Spielstand, Design und Sprache liegen im `localStorage` des Browsers – nichts 
 - `Enter`, `Leertaste` oder `Esc` startet vom Startbildschirm aus das Spiel.
 - Auf dem Slots-Tab dreht die Leertaste, solange kein Button den Fokus hat.
 - `Esc` schließt die Cheat-Leiste.
-- `F2` (oder zweimal schnell `Esc`) blendet eine neutrale Notizseite über das Spiel; dieselbe Taste holt es zurück.
-- Auf Geräten ohne Tastatur sitzt dafür ein kleiner Notiz-Knopf unten rechts; „‹ Notizen.pdf“ oben links schließt die Seite wieder.
+- `F2` (oder zweimal schnell `Esc`) blendet eine neutrale Notizseite über das Spiel – im Vollbild, wenn der Browser es erlaubt; dieselbe Taste holt es zurück.
+- Die Seite zeigt den Screenshot `notes.png` unverändert; der Zurück-Pfeil oben links schließt sie wieder.
+- Auf Geräten ohne Tastatur sitzt dafür ein kleiner Notiz-Knopf unten rechts.
 - Hell/Dunkel-Schalter unten rechts; die Wahl bleibt gespeichert.
 - Ergebnisse werden per `aria-live` angesagt, und das Scrollen respektiert `prefers-reduced-motion`.
 
