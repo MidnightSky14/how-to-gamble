@@ -85,6 +85,11 @@ unter **Siege in Folge**.
 
 Die Liste steht auch im Spiel unter **Statistik → Versionsverlauf**.
 
+### v14.3.1
+
+- Panikbutton zeigt den Screenshot `notes.png` roh im Vollbild – ohne Beschnitt, mit Zurück-Pfeil oben links;
+  verweigert der Browser das Vollbild, bleibt die Seite im Fenster. Assets über `?v=14.3.1` versioniert.
+
 ### v14.3.0
 
 - Notizansicht aufgeräumt: ein Raster statt verschachtelter Rahmen, weniger Symbole in der Werkzeugleiste,

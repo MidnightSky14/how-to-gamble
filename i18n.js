@@ -195,6 +195,8 @@ const TRANSLATIONS = {
     "changelog.current": "aktuell",
     "changelog.v14_3_0.notes":
       "Notizansicht aufgeräumt: ein Raster statt verschachtelter Rahmen, weniger Symbole in der Werkzeugleiste, gleiche Optik.",
+    "changelog.v14_3_1.notes":
+      "Panikbutton zeigt jetzt deinen Screenshot im Vollbild – roh und ohne Beschnitt, mit Zurück-Pfeil oben links.",
     "changelog.v14_2_2.secret":
       "Geheime Freischaltungen bleiben bis zur Eingabe ihres Codes vollständig verborgen.",
     "changelog.v14_2_1.horses":
@@ -534,6 +536,8 @@ const TRANSLATIONS = {
     "changelog.current": "current",
     "changelog.v14_3_0.notes":
       "Notes view tidied up: one grid instead of nested frames, fewer toolbar icons, same look.",
+    "changelog.v14_3_1.notes":
+      "The panic button now shows your screenshot fullscreen – raw and uncropped, with a back arrow in the top left.",
     "changelog.v14_2_2.secret":
       "Secret unlocks stay completely hidden until their code is entered.",
     "changelog.v14_2_1.horses":
@@ -872,6 +876,8 @@ const TRANSLATIONS = {
     "changelog.current": "actuelle",
     "changelog.v14_3_0.notes":
       "Vue notes allégée : une seule grille au lieu de cadres imbriqués, moins d’icônes dans la barre d’outils, même apparence.",
+    "changelog.v14_3_1.notes":
+      "Le bouton panique affiche maintenant ta capture d’écran en plein écran – brute et sans recadrage, avec une flèche de retour en haut à gauche.",
     "changelog.v14_2_2.secret":
       "Les déblocages secrets restent entièrement cachés jusqu’à la saisie de leur code.",
     "changelog.v14_2_1.horses":
@@ -1213,6 +1219,8 @@ const TRANSLATIONS = {
     "changelog.current": "текущая",
     "changelog.v14_3_0.notes":
       "Экран заметок упрощён: одна сетка вместо вложенных рамок, меньше значков на панели, внешний вид прежний.",
+    "changelog.v14_3_1.notes":
+      "Кнопка паники теперь показывает твой скриншот на весь экран — как есть, без обрезки, со стрелкой назад в левом верхнем углу.",
     "changelog.v14_2_2.secret":
       "Секретные разблокировки полностью скрыты до ввода их кода.",
     "changelog.v14_2_1.horses":
