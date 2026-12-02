@@ -2747,26 +2747,19 @@ function setNotesOpen(open) {
   if (open === notesOpen || !ui.notesView) return;
   notesOpen = open;
 
+  ui.notesView.hidden = !open;
+  document.body.classList.toggle("notes-open", open);
+
+  const favicon = document.querySelector('link[rel="icon"]');
   if (open) {
-    const favicon = document.querySelector('link[rel="icon"]');
-    notesRestore = {
-      title: document.title,
-      favicon: favicon ? favicon.getAttribute("href") : "",
-    };
-    ui.notesView.hidden = false;
-    ui.notesView.setAttribute("aria-hidden", "false");
-    document.body.classList.add("notes-open");
+    notesRestore = { title: document.title, favicon: favicon ? favicon.getAttribute("href") : "" };
     document.title = NOTES_DOCUMENT_TITLE;
     if (favicon) favicon.setAttribute("href", NOTES_FAVICON);
     return;
   }
 
-  ui.notesView.hidden = true;
-  ui.notesView.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("notes-open");
   if (notesRestore) {
     document.title = notesRestore.title;
-    const favicon = document.querySelector('link[rel="icon"]');
     if (favicon && notesRestore.favicon) favicon.setAttribute("href", notesRestore.favicon);
     notesRestore = null;
   }
@@ -2928,28 +2921,18 @@ function init() {
     }
 
     const now = Date.now();
-
-    if (notesOpen) {
-      if (event.key === "Escape") {
-        if (now - lastNotesEscape < 600) {
-          lastNotesEscape = 0;
-          setNotesOpen(false);
-        } else {
-          lastNotesEscape = now;
-        }
-      }
-      return;
-    }
-
     if (event.key === "Escape") {
-      if (now - lastNotesEscape < 600) {
-        lastNotesEscape = 0;
+      const doubleEscape = now - lastNotesEscape < 600;
+      lastNotesEscape = doubleEscape ? 0 : now;
+      if (doubleEscape) {
         event.preventDefault();
-        setNotesOpen(true);
+        setNotesOpen(!notesOpen);
         return;
       }
-      lastNotesEscape = now;
     }
+
+    // Solange die Notizen offen sind, bedient keine andere Taste das Spiel.
+    if (notesOpen) return;
 
     const target = event.target instanceof HTMLElement ? event.target : null;
     const inCheatForm = target ? target.closest("#cheat-form") !== null : false;
